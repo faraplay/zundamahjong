@@ -13,10 +13,9 @@ function getDoraValue(tile: TileId, is_3player: boolean): TileValue {
 }
 
 function getDoraFlowerValues(tile: TileId): TileValue[] {
-  console.log(tile);
   const value = getTileValue(tile);
-  if (value <= 44) return [41, 42, 43, 44];
-  return [45, 46, 47, 48];
+  if (value <= 44) return [45, 46, 47, 48];
+  return [41, 42, 43, 44];
 }
 
 export function getDoraValues(
