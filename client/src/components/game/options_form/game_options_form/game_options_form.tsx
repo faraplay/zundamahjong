@@ -91,6 +91,37 @@ export function GameOptionsForm({
     }
   };
 
+  const saveGameOptions = (e: Event) => {
+    e.preventDefault();
+
+    const gameOptions = getGameOptions(formId, patternFormId, scoreLimitFormId);
+    try {
+      localStorage.setItem(
+        `${gameOptions.player_count}PlayerOptions`,
+        JSON.stringify(gameOptions),
+      );
+    } catch {}
+  };
+
+  const loadGameOptions = (e: Event) => {
+    e.preventDefault();
+    try {
+      const loadedGameOptionsString = localStorage.getItem(
+        `${gameOptions.player_count}PlayerOptions`,
+      );
+      if (!loadedGameOptionsString) return;
+      const loadedGameOptions = JSON.parse(loadedGameOptionsString);
+      if (typeof loadedGameOptions !== "object")
+        throw new Error("Saved game options could not be parsed as an object!");
+      if (!loadedGameOptions) throw new Error("Saved game options is null!");
+      if (loadedGameOptions.player_count !== gameOptions.player_count)
+        throw new Error("Saved game has incorrect player count!");
+      emit("game_options", loadedGameOptions);
+    } catch (e) {
+      console.error("Error loading game options!", e);
+    }
+  };
+
   const onSubmit = (e: SubmitEvent) => {
     e.preventDefault();
     emit("start_game");
@@ -105,6 +136,12 @@ export function GameOptionsForm({
           </button>
           <button type="button" onClick={sendRiichiPresetGameOptions}>
             Use riichi preset
+          </button>
+          <button type="button" onClick={saveGameOptions}>
+            Save options
+          </button>
+          <button type="button" onClick={loadGameOptions}>
+            Load options
           </button>
         </div>
       ) : (
