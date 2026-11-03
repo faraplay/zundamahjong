@@ -93,8 +93,6 @@ export function GameOptionsForm({
 
   const saveGameOptions = (e: Event) => {
     e.preventDefault();
-
-    const gameOptions = getGameOptions(formId, patternFormId, scoreLimitFormId);
     try {
       localStorage.setItem(
         `${gameOptions.player_count}PlayerOptions`,
