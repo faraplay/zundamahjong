@@ -1,10 +1,10 @@
 from collections.abc import Sequence
 
-from .action import Action, ActionType
-from .call import get_call_tiles
-from .info import AllGameInfo
-from .shanten.calculate_shanten import calculate_shanten
-from .tile import TileId, TileValue, all_tiles, get_tile_value, tile_id_is_flower
+from ..mahjong.action import Action, ActionType
+from ..mahjong.call import get_call_tiles
+from ..mahjong.info import AllGameInfo
+from ..mahjong.shanten.calculate_shanten import calculate_shanten
+from ..mahjong.tile import TileId, TileValue, all_tiles, get_tile_value, tile_id_is_flower
 
 
 def calculate_bot_action(info: AllGameInfo) -> Action:

@@ -5,8 +5,8 @@ from typing import final
 
 from pydantic import BaseModel
 
+from ..bot.bot import calculate_bot_action
 from ..mahjong.action import Action, animation_length
-from ..mahjong.bot import calculate_bot_action
 from ..mahjong.game import Game
 from ..mahjong.game_options import GameOptions
 from ..mahjong.info import AllGameInfo, HistoryItem
