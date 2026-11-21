@@ -1,5 +1,5 @@
 # import to register patterns
-from zundamahjong.mahjong.pattern.pattern_calculator import pattern_descs
+from .pattern_calculator import pattern_descs
 
 typesBefore = """export type PatternData = {
   yaku: number;

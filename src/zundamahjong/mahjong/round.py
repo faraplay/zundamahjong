@@ -4,8 +4,6 @@ from collections.abc import Callable, Sequence
 from enum import IntEnum
 from typing import final
 
-from zundamahjong.mahjong.scoring import Scorer
-
 from .action import (
     Action,
     ActionList,
@@ -25,6 +23,7 @@ from .discard_pool import Discard, DiscardPool
 from .exceptions import InvalidMoveException
 from .game_options import GameOptions
 from .hand import Hand
+from .scoring import Scorer
 from .tile import TileId, get_tile_value
 from .win import Win
 
