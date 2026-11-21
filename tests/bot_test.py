@@ -6,7 +6,7 @@ from zundamahjong.mahjong.action import (
     OpenCallAction,
     SimpleAction,
 )
-from zundamahjong.bot.bot import unseen_frequencies
+from zundamahjong.bot.calculated_game_info import unseen_frequencies
 from zundamahjong.mahjong.call import CallType, OpenCall
 from zundamahjong.mahjong.game import Game
 

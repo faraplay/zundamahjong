@@ -1,0 +1,19 @@
+from ...mahjong.action import Action, ActionType
+from ..calculated_game_info import CalculatedGameInfo
+
+
+def win_if_possible(action: Action, calculated_info: CalculatedGameInfo) -> int:
+    return (
+        100000
+        if action.action_type == ActionType.RON
+        or action.action_type == ActionType.TSUMO
+        else 0
+    )
+
+
+def flower_if_possible(action: Action, calculated_info: CalculatedGameInfo) -> int:
+    return 100000 if action.action_type == ActionType.FLOWER else 0
+
+
+def prefer_riichi(action: Action, calculated_info: CalculatedGameInfo) -> int:
+    return 10 if action.action_type == ActionType.RIICHI else 0
