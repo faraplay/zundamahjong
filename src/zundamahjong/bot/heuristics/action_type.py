@@ -17,3 +17,16 @@ def flower_if_possible(action: Action, calculated_info: CalculatedGameInfo) -> i
 
 def prefer_riichi(action: Action, calculated_info: CalculatedGameInfo) -> int:
     return 10 if action.action_type == ActionType.RIICHI else 0
+
+
+def prefer_closed_hand(action: Action, calculated_info: CalculatedGameInfo) -> int:
+    return (
+        -100
+        if calculated_info.is_closed_hand
+        and (
+            action.action_type == ActionType.CHII
+            or action.action_type == ActionType.PON
+            or action.action_type == ActionType.OPEN_KAN
+        )
+        else 0
+    )

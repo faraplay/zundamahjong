@@ -1,17 +1,25 @@
-from .calculated_game_info import CalculatedGameInfo
-
 from ..mahjong.action import Action
 from ..mahjong.info import AllGameInfo
-
-from .heuristics.action_type import win_if_possible, flower_if_possible, prefer_riichi
-from .heuristics.shanten import get_action_shanten_score
+from .calculated_game_info import CalculatedGameInfo
+from .heuristics.action_type import (
+    win_if_possible,
+    flower_if_possible,
+    prefer_riichi,
+    prefer_closed_hand,
+)
+from .heuristics.all_simples import prefer_discarding_orphans
+from .heuristics.shanten import prefer_low_shanten_high_ukeire
+from .heuristics.yakuhai import call_yakuhai
 
 
 HEURISTICS = [
     win_if_possible,
     flower_if_possible,
+    prefer_low_shanten_high_ukeire,
+    prefer_closed_hand,
     prefer_riichi,
-    get_action_shanten_score,
+    call_yakuhai,
+    prefer_discarding_orphans,
 ]
 
 

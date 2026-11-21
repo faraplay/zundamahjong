@@ -11,7 +11,7 @@ from ...mahjong.tile import (
 from ..calculated_game_info import CalculatedGameInfo
 
 
-def get_action_shanten_score(
+def prefer_low_shanten_high_ukeire(
     action: Action, calculated_info: CalculatedGameInfo
 ) -> int:
     if any(tile_id_is_flower(tile) for tile in calculated_info.info.player_info.hand):
