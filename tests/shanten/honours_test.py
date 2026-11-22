@@ -1,4 +1,4 @@
-from zundamahjong.mahjong.shanten import honours_shanten_data
+from zundamahjong.mahjong.shanten.calculate_shanten import honours_shanten_data
 
 
 class TestShantenHonours:

@@ -1,4 +1,4 @@
-from zundamahjong.mahjong.shanten import suit_shanten_data
+from zundamahjong.mahjong.shanten.calculate_shanten import suit_shanten_data
 
 
 class TestShantenSuit:
@@ -76,3 +76,8 @@ class TestShantenSuit:
             [9, 0b111_111_111],
             [9, 0b111_111_111],
         ]
+
+    @pytest.mark.slow
+    def test_suit_shanten_matches_table(self) -> None:
+        for freqs in FreqsGenerator.freqs(SUIT_TABLE_MAX_TILE_COUNT):
+            assert suit_shanten_data(freqs) == SUIT_SHANTEN_TABLE[tuple(freqs)]

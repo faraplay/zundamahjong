@@ -1,4 +1,4 @@
-from zundamahjong.mahjong.shanten import calculate_shanten
+from zundamahjong.mahjong.shanten.calculate_shanten import calculate_shanten
 
 
 class TestShanten:
