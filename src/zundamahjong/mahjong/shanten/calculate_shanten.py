@@ -351,8 +351,8 @@ def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, frozenset[Tile
 def calculate_shanten(
     tiles: list[TileValue], is_3player: bool = False
 ) -> tuple[int, frozenset[TileValue]]:
-    assert len(tiles) % 3 == 1
-    meld_count = (len(tiles) - 1) // 3
+    assert len(tiles) % 3 != 0
+    meld_count = len(tiles) // 3
 
     tile_freqs = [0] * tile_value_top
     for tile in tiles:
@@ -371,7 +371,7 @@ def calculate_shanten(
             return (datum1[0], datum1[1] | datum2[1])
 
     datum = standard_shanten(tile_freqs, meld_count)
-    if len(tiles) == 13:
+    if len(tiles) >= 13:
         datum = combine_datum(
             datum,
             combine_datum(
