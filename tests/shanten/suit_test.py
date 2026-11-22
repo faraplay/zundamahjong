@@ -1,4 +1,11 @@
+import pytest
+
 from zundamahjong.mahjong.shanten.calculate_shanten import suit_shanten_data
+from zundamahjong.mahjong.shanten.suit_shanten_table import (
+    FreqsGenerator,
+    SUIT_TABLE_MAX_TILE_COUNT,
+    SUIT_SHANTEN_TABLE,
+)
 
 
 class TestShantenSuit:
