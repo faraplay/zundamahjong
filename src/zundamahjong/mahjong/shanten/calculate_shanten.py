@@ -108,43 +108,40 @@ def suit_shanten_data(tile_freqs: list[int], use_table: bool = True) -> list[lis
         first_tile=0,
         use_table=use_table,
     )
-    for datum in data:
-        datum[1] &= 0b111_111_111
-    return data
+    return [[datum >> 9, datum & 0b111_111_111] for datum in data]
 
 
-def _get_pair_useful_tiles(tile_freqs: list[int]) -> tuple[int, int]:
+def _get_pair_datum(tile_freqs: list[int]) -> int:
     # Returns number of used tiles and bitflags of useful tiles for making a pair
     useful_tiles = 0b000_000_000
     current_tile = 0
     while current_tile < 9:
         freq = tile_freqs[current_tile]
         if freq >= 2:
-            return 2, 0b000_000_000
+            return 0b10_000_000_000
         if freq == 1:
             useful_tiles |= 0b100_000_000 >> current_tile
         current_tile += 1
     if useful_tiles:
-        return 1, useful_tiles
+        return 0b1_000_000_000 | useful_tiles
     else:
-        return 0, 0b111_111_111
+        return 0b111_111_111
 
 
 def _combine_data(
-    data: list[list[int]],
-    data_to_add: list[list[int]],
+    data: list[int],
+    data_to_add: list[int],
     add_used_tile_count: int,
     add_useful_tiles: int,
 ) -> None:
     for row_index in range(8):
-        used_tile_count = data_to_add[row_index][0] + add_used_tile_count
-        useful_tiles = data_to_add[row_index][1] | (add_useful_tiles & 0b111_111_111)
-        row = data[row_index + 2]
-        if used_tile_count > row[0]:
-            row[0] = used_tile_count
-            row[1] = useful_tiles
-        elif used_tile_count == row[0]:
-            row[1] |= useful_tiles
+        used_tile_count = (data_to_add[row_index] >> 9) + add_used_tile_count
+        useful_tiles = (data_to_add[row_index] | add_useful_tiles) & 0b111_111_111
+        existing_used_tile_count = data[row_index + 2] >> 9
+        if used_tile_count > existing_used_tile_count:
+            data[row_index + 2] = (used_tile_count << 9) | useful_tiles
+        elif used_tile_count == existing_used_tile_count:
+            data[row_index + 2] |= useful_tiles
 
 
 def _suit_shanten_data_inner(
@@ -152,7 +149,7 @@ def _suit_shanten_data_inner(
     max_meld_count: int,
     first_tile: int,
     use_table: bool,
-) -> list[list[int]]:
+) -> list[int]:
     # - max_meld_count: the max meld count you actually care about.
     #     the first 2 * (max_meld_count+1) rows are accurate, everything else might not be
     # - first_tile: this function will try melds/partial melds whose lowest tile is at least first_tile.
@@ -163,20 +160,21 @@ def _suit_shanten_data_inner(
         if lookup_data is not None:
             return lookup_data
 
-    pair_used_tile_count, pair_useful_tiles = _get_pair_useful_tiles(tile_freqs)
+    pair_datum = _get_pair_datum(tile_freqs)
+    higher_pair_datum = pair_datum | 0b111_111_111
 
     # initial data (if you don't make any melds)
     data = [
-        [0, 0b000_000_000],
-        [pair_used_tile_count, pair_useful_tiles],
-        [0, 0b111_111_111],
-        [pair_used_tile_count, 0b111_111_111],
-        [0, 0b111_111_111],
-        [pair_used_tile_count, 0b111_111_111],
-        [0, 0b111_111_111],
-        [pair_used_tile_count, 0b111_111_111],
-        [0, 0b111_111_111],
-        [pair_used_tile_count, 0b111_111_111],
+        0,
+        pair_datum,
+        0b111_111_111,
+        higher_pair_datum,
+        0b111_111_111,
+        higher_pair_datum,
+        0b111_111_111,
+        higher_pair_datum,
+        0b111_111_111,
+        higher_pair_datum,
     ]
 
     if max_meld_count == 0:
@@ -252,13 +250,16 @@ def _suit_shanten_data_inner(
     # end for; we have tried all melds with lowest tile >= first_tile
     return data
 
+
 MAX_TILE_VALUE = 40
+
 
 def _tiles_to_flags(tiles: Iterable[TileValue]) -> int:
     flags = 0
     for tile in tiles:
         flags |= 1 << (MAX_TILE_VALUE - tile)
     return flags
+
 
 def _flags_to_tiles(flags: int) -> frozenset[TileValue]:
     result: list[TileValue] = []
@@ -270,13 +271,12 @@ def _flags_to_tiles(flags: int) -> frozenset[TileValue]:
         flags //= 2
     return frozenset(result)
 
+
 ALL_TILES_FLAGS = _tiles_to_flags(all_tiles)
 ORPHANS_FLAGS = _tiles_to_flags(orphans)
 
-def standard_shanten(
-    tile_freqs: list[int], meld_count: int
-) -> tuple[int, int]:
 
+def standard_shanten(tile_freqs: list[int], meld_count: int) -> tuple[int, int]:
     suit0_data = [
         (datum[0], datum[1] << (MAX_TILE_VALUE - 9))
         for datum in suit_shanten_data(tile_freqs[1:10])

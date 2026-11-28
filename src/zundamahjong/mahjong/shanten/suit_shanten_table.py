@@ -44,7 +44,7 @@ class FreqsGenerator:
 
 def build_table(
     data_string: str | None, version: int | None
-) -> dict[tuple[int, ...], list[list[int]]]:
+) -> dict[tuple[int, ...], list[int]]:
     if data_string is None or version != SUIT_TABLE_VERSION:
         return {}
     try:
@@ -53,13 +53,7 @@ def build_table(
         )
         freqs_rows = zip(
             (tuple(freqs) for freqs in FreqsGenerator.freqs(SUIT_TABLE_MAX_TILE_COUNT)),
-            (
-                [
-                    [0, 0],
-                    *([value >> 9, value & 0b111_111_111] for value in row),
-                ]
-                for row in rows
-            ),
+            ([0, *row] for row in rows),
             strict=True,
         )
         return dict(freqs_rows)
