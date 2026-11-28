@@ -22,6 +22,7 @@ from .call import (
 from .deck import Deck
 from .discard_pool import DiscardPool
 from .form_hand import get_waits, is_winning
+from .shanten.calculate_shanten import calculate_shanten
 from .tile import (
     TileId,
     TileValue,
@@ -170,10 +171,17 @@ class Hand:
             call.call_type == CallType.CLOSED_KAN for call in self._calls
         ):
             return []
+        # shanten value does not depend on whether it's 3-player
+        shanten, _ = calculate_shanten(get_tile_values(self._tiles))
+        if shanten > 0:
+            return []
+
+        buckets = get_tile_value_buckets(self._tiles)
         return [
             HandTileAction(action_type=ActionType.RIICHI, tile=tile)
-            for index, tile in enumerate(self._tiles)
-            if len(get_waits(self._tiles[:index] + self._tiles[index + 1 :])) > 0
+            for bucket in buckets.values()
+            if len(get_waits([tile for tile in self._tiles if tile != bucket[0]])) > 0
+            for tile in bucket
         ]
 
     def riichi(self, tile: TileId) -> None:

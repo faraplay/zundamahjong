@@ -65,7 +65,7 @@ class TestFormHand:
     def test_nine_gates(self) -> None:
         tiles = [10, 11, 12, 20, 30, 40, 50, 60, 70, 80, 90, 91, 92]
         for tile in range(1, 10):
-            assert is_winning(tiles + [tile])
+            assert is_winning(tiles + [tile * 10])
 
     def test_seven_pairs(self) -> None:
         tiles = [10, 11, 50, 51, 90, 91, 130, 131, 150, 151, 270, 271, 350, 351]

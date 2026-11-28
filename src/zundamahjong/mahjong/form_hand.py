@@ -1,11 +1,10 @@
 from collections.abc import Sequence
 
 from .meld import Meld, MeldType, TileValueMeld
+from .shanten.calculate_shanten import calculate_shanten
 from .tile import (
-    N,
     TileId,
     TileValue,
-    all_tiles,
     get_tile_value,
     get_tile_value_buckets,
     get_tile_values,
@@ -20,7 +19,9 @@ def is_winning(tiles: list[TileId]) -> bool:
 
     :param tiles: A list of :py:class:`TileId` s of the tiles in the hand.
     """
-    return len(formed_hand_possibilities(tiles)) > 0
+    if len(tiles) % 3 != 2:
+        return False
+    return calculate_shanten(get_tile_values(tiles))[0] == -1
 
 
 def get_waits(tiles: list[TileId]) -> frozenset[TileValue]:
@@ -36,11 +37,13 @@ def get_waits(tiles: list[TileId]) -> frozenset[TileValue]:
         (tile_value, len(bucket))
         for (tile_value, bucket) in get_tile_value_buckets(tiles).items()
     )
+    shanten, useful_tiles = calculate_shanten(get_tile_values(tiles))
+    if shanten != 0:
+        return frozenset()
     return frozenset(
         tile_value
-        for tile_value in all_tiles
+        for tile_value in useful_tiles
         if tile_value_counts.get(tile_value, 0) < 4
-        and is_winning(tiles + [tile_value * N])
     )
 
 

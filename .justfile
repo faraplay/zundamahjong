@@ -60,6 +60,9 @@ check-format-server:
 
 [doc("Run server tests")]
 test-server:
+    pytest -m "not slow"
+
+test-server-all:
     pytest
 
 [doc("Run all server checks")]
@@ -88,3 +91,7 @@ docs: docs-clean
 [doc("Build auto-reloading developer documentation")]
 docs-auto: docs-clean
     sphinx-autobuild docs/source docs/build/html --watch src
+
+# Generating suit shanten table
+generate-suit-shanten-data:
+    python -m zundamahjong.mahjong.shanten.generate_data src/zundamahjong/mahjong/shanten/suit_data_generated.py
