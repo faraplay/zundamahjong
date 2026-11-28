@@ -758,6 +758,11 @@ class Round:
         return scoring is not None and "THIRTEEN_ORPHANS" in scoring.patterns
 
     def _can_ron(self, player: int) -> bool:
+        last_tile = self._discard_pool.last_discarded_tile
+        if last_tile is None:
+            return False
+        if get_tile_value(last_tile) not in self._hands[player].waits:
+            return False
         if self.is_furiten(player):
             return False
         return self._is_valid_win(self._get_win_ron(player))
