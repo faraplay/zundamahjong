@@ -18,7 +18,9 @@ def generate_data(max_tile_count: int) -> bytes:
         SUIT_TABLE_ROW.pack(
             *[
                 used_tile_count << 9 | useful_tiles
-                for (used_tile_count, useful_tiles) in suit_shanten_data(tile_freqs)[1:]
+                for (used_tile_count, useful_tiles) in suit_shanten_data(
+                    tile_freqs, False
+                )[1:]
             ]
         )
         for tile_freqs in FreqsGenerator.freqs(max_tile_count)
@@ -39,4 +41,4 @@ if __name__ == "__main__":
         f.write(f"VERSION = {SUIT_TABLE_VERSION}\n")
         f.write("SUIT_SHANTEN_DATA = '")
         f.write(b64_data)
-        f.write("'")
+        f.write("'\n")

@@ -147,4 +147,4 @@ class TestShantenSuit:
     @pytest.mark.slow
     def test_suit_shanten_matches_table(self) -> None:
         for freqs in FreqsGenerator.freqs(SUIT_TABLE_MAX_TILE_COUNT):
-            assert suit_shanten_data(freqs) == SUIT_SHANTEN_TABLE[tuple(freqs)]
+            assert suit_shanten_data(freqs, False) == SUIT_SHANTEN_TABLE[tuple(freqs)]
