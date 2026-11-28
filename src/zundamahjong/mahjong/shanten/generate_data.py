@@ -13,16 +13,22 @@ from .suit_shanten_table import (
 from .suit_shanten_table import FreqsGenerator
 
 
+def generate_table(max_tile_count: int) -> dict[tuple[int, ...], list[int]]:
+    table: dict[tuple[int, ...], list[int]] = {}
+    freqs_list = list(FreqsGenerator.freqs(max_tile_count))
+    freqs_list.sort(key=sum)
+    for tile_freqs in freqs_list:
+        table[tuple(tile_freqs)] = [
+            used_tile_count << 9 | useful_tiles
+            for (used_tile_count, useful_tiles) in suit_shanten_data(tile_freqs, table)
+        ]
+    return table
+
+
 def generate_data(max_tile_count: int) -> bytes:
+    table = generate_table(max_tile_count)
     return b"".join(
-        SUIT_TABLE_ROW.pack(
-            *[
-                used_tile_count << 9 | useful_tiles
-                for (used_tile_count, useful_tiles) in suit_shanten_data(
-                    tile_freqs, False
-                )[1:]
-            ]
-        )
+        SUIT_TABLE_ROW.pack(*table[tuple(tile_freqs)][1:])
         for tile_freqs in FreqsGenerator.freqs(max_tile_count)
     )
 

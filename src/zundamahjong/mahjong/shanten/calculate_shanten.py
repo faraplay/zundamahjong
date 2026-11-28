@@ -98,15 +98,15 @@ def honours_shanten_data(tile_freqs: list[int]) -> list[list[int]]:
         data[meld_count * 2] = [used_tile_count, useful_tiles]
 
 
-def suit_shanten_data(tile_freqs: list[int], use_table: bool = True) -> list[list[int]]:
+def suit_shanten_data(
+    tile_freqs: list[int],
+    table: dict[tuple[int, ...], list[int]] | None = SUIT_SHANTEN_TABLE,
+) -> list[list[int]]:
     # Given a list of tiles of a suit
     # return the number of tiles used in creating i melds and j pairs (0<=i<=4, 0<=j<=1)
     # and determine which tiles get you 1 closer
     data = _suit_shanten_data_inner(
-        tile_freqs,
-        max_meld_count=4,
-        first_tile=0,
-        use_table=use_table,
+        tile_freqs, max_meld_count=4, first_tile=0, table=table
     )
     return [[datum >> 9, datum & 0b111_111_111] for datum in data]
 
@@ -148,15 +148,15 @@ def _suit_shanten_data_inner(
     tile_freqs: list[int],
     max_meld_count: int,
     first_tile: int,
-    use_table: bool,
+    table: dict[tuple[int, ...], list[int]] | None,
 ) -> list[int]:
     # - max_meld_count: the max meld count you actually care about.
     #     the first 2 * (max_meld_count+1) rows are accurate, everything else might not be
     # - first_tile: this function will try melds/partial melds whose lowest tile is at least first_tile.
     #     it may use other partial melds too.
 
-    if use_table:
-        lookup_data = SUIT_SHANTEN_TABLE.get(tuple(tile_freqs))
+    if table is not None:
+        lookup_data = table.get(tuple(tile_freqs))
         if lookup_data is not None:
             return lookup_data
 
@@ -192,7 +192,7 @@ def _suit_shanten_data_inner(
             # so we only try the meld of three
             tile_freqs[current_tile] -= 3
             data_to_add = _suit_shanten_data_inner(
-                tile_freqs, max_meld_count - 1, current_tile, use_table
+                tile_freqs, max_meld_count - 1, current_tile, table
             )
             _combine_data(data, data_to_add, 3, 0)
             tile_freqs[current_tile] += 3
@@ -205,7 +205,7 @@ def _suit_shanten_data_inner(
         elif tile_freqs[current_tile] == 2:
             tile_freqs[current_tile] -= 2
             data_to_add = _suit_shanten_data_inner(
-                tile_freqs, max_meld_count - 1, current_tile, use_table
+                tile_freqs, max_meld_count - 1, current_tile, table
             )
             _combine_data(data, data_to_add, 2, 0b100_000_000 >> current_tile)
             tile_freqs[current_tile] += 2
@@ -224,14 +224,14 @@ def _suit_shanten_data_inner(
                 # just try using the meld tile, tile+1, tile+2
                 tile_freqs[current_tile + 1] -= 1
                 data_to_add = _suit_shanten_data_inner(
-                    tile_freqs, max_meld_count - 1, current_tile, use_table
+                    tile_freqs, max_meld_count - 1, current_tile, table
                 )
                 _combine_data(data, data_to_add, 3, 0)
                 tile_freqs[current_tile + 1] += 1
             else:
                 # try an incomplete meld with tile, tile + 2
                 data_to_add = _suit_shanten_data_inner(
-                    tile_freqs, max_meld_count - 1, current_tile, use_table
+                    tile_freqs, max_meld_count - 1, current_tile, table
                 )
                 _combine_data(data, data_to_add, 2, 0b010_000_000 >> current_tile)
             tile_freqs[current_tile] += 1
@@ -247,7 +247,7 @@ def _suit_shanten_data_inner(
             tile_freqs[current_tile + 1] -= 1
             # try an incomplete meld with tile, tile + 1
             data_to_add = _suit_shanten_data_inner(
-                tile_freqs, max_meld_count - 1, current_tile, use_table
+                tile_freqs, max_meld_count - 1, current_tile, table
             )
             _combine_data(data, data_to_add, 2, 0b1_001_000_000 >> current_tile)
             tile_freqs[current_tile] += 1
@@ -260,7 +260,7 @@ def _suit_shanten_data_inner(
         # try a incomplete meld with just 1 tile
         tile_freqs[current_tile] -= 1
         data_to_add = _suit_shanten_data_inner(
-            tile_freqs, max_meld_count - 1, current_tile, use_table
+            tile_freqs, max_meld_count - 1, current_tile, table
         )
         _combine_data(data, data_to_add, 1, 0b11_111_000_000 >> current_tile)
         tile_freqs[current_tile] += 1

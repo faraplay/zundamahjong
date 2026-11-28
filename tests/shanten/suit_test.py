@@ -1,6 +1,7 @@
 import pytest
 
 from zundamahjong.mahjong.shanten.calculate_shanten import suit_shanten_data
+from zundamahjong.mahjong.shanten.generate_data import generate_table
 from zundamahjong.mahjong.shanten.suit_shanten_table import (
     FreqsGenerator,
     SUIT_TABLE_MAX_TILE_COUNT,
@@ -144,10 +145,15 @@ class TestShantenSuit:
             [13, 0b010_010_000],
         ]
 
-    @pytest.mark.slow
     def test_suit_shanten_matches_table(self) -> None:
+        table = generate_table(SUIT_TABLE_MAX_TILE_COUNT)
         for freqs in FreqsGenerator.freqs(SUIT_TABLE_MAX_TILE_COUNT):
-            assert suit_shanten_data(freqs, False) == [
+            assert table[tuple(freqs)] == SUIT_SHANTEN_TABLE[tuple(freqs)]
+
+    @pytest.mark.slow
+    def test_suit_shanten_matches_table_slow(self) -> None:
+        for freqs in FreqsGenerator.freqs(SUIT_TABLE_MAX_TILE_COUNT):
+            assert suit_shanten_data(freqs, None) == [
                 [datum >> 9, datum & 0b111_111_111]
                 for datum in SUIT_SHANTEN_TABLE[tuple(freqs)]
             ]
