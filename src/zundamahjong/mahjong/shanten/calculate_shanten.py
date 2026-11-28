@@ -1,4 +1,4 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 
 from ..tile import TileValue, all_tiles, orphans, tile_value_top
 
@@ -410,7 +410,7 @@ def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, int]:
 
 
 def calculate_shanten(
-    tiles: list[TileValue], is_3player: bool = False
+    tiles: Sequence[TileValue], is_3player: bool = False
 ) -> tuple[int, frozenset[TileValue]]:
     assert len(tiles) % 3 != 0
     meld_count = len(tiles) // 3

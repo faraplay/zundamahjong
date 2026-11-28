@@ -1,3 +1,6 @@
+from collections.abc import Sequence
+
+
 TileId = int
 "Represents a Mahjong tile. Every tile in the deck has a unique TileId."
 
@@ -26,12 +29,12 @@ def get_tile_value(tile: TileId) -> TileValue:
     return tile // N
 
 
-def get_tile_values(tiles: list[TileId]) -> list[TileValue]:
+def get_tile_values(tiles: Sequence[TileId]) -> list[TileValue]:
     "Return a list of tile values given a list of tiles."
     return [tile // N for tile in tiles]
 
 
-def get_tile_value_buckets(tiles: list[TileId]) -> dict[TileValue, list[TileId]]:
+def get_tile_value_buckets(tiles: Sequence[TileId]) -> dict[TileValue, list[TileId]]:
     "Sort tiles into buckets based on the tile's value."
     tile_value_buckets: dict[TileValue, list[TileId]] = {}
     for tile in tiles:
