@@ -186,30 +186,37 @@ def _suit_shanten_data_inner(
         if tile_freqs[current_tile] == 0:
             continue
 
-        tile_freqs[current_tile] -= 1
-
         # see if we have three of current_tile
-        if tile_freqs[current_tile] >= 2:
+        if tile_freqs[current_tile] >= 3:
             # no point trying two of the current tile if a third exists
             # so we only try the meld of three
-            tile_freqs[current_tile] -= 2
+            tile_freqs[current_tile] -= 3
             data_to_add = _suit_shanten_data_inner(
                 tile_freqs, max_meld_count - 1, current_tile, use_table
             )
             _combine_data(data, data_to_add, 3, 0)
-            tile_freqs[current_tile] += 2
+            tile_freqs[current_tile] += 3
+
+            if (data[2 * max_meld_count + 1] >> 9) == 3 * max_meld_count + 2:
+                # we have a full hand, no need to check further
+                return data
 
         # see if we have two of current tile
-        elif tile_freqs[current_tile] == 1:
-            tile_freqs[current_tile] -= 1
+        elif tile_freqs[current_tile] == 2:
+            tile_freqs[current_tile] -= 2
             data_to_add = _suit_shanten_data_inner(
                 tile_freqs, max_meld_count - 1, current_tile, use_table
             )
             _combine_data(data, data_to_add, 2, 0b100_000_000 >> current_tile)
-            tile_freqs[current_tile] += 1
+            tile_freqs[current_tile] += 2
+
+            if (data[2 * max_meld_count + 1] >> 9) == 3 * max_meld_count + 2:
+                # we have a full hand, no need to check further
+                return data
 
         # see if we have any of the nextnext tile
         if current_tile + 2 < 9 and tile_freqs[current_tile + 2] > 0:
+            tile_freqs[current_tile] -= 1
             tile_freqs[current_tile + 2] -= 1
             # see if we have any of the next tile
             if tile_freqs[current_tile + 1] > 0:
@@ -227,25 +234,40 @@ def _suit_shanten_data_inner(
                     tile_freqs, max_meld_count - 1, current_tile, use_table
                 )
                 _combine_data(data, data_to_add, 2, 0b010_000_000 >> current_tile)
+            tile_freqs[current_tile] += 1
             tile_freqs[current_tile + 2] += 1
+
+            if (data[2 * max_meld_count + 1] >> 9) == 3 * max_meld_count + 2:
+                # we have a full hand, no need to check further
+                return data
 
         # see if we have any of the next tile
         if current_tile + 1 < 9 and tile_freqs[current_tile + 1] > 0:
+            tile_freqs[current_tile] -= 1
             tile_freqs[current_tile + 1] -= 1
             # try an incomplete meld with tile, tile + 1
             data_to_add = _suit_shanten_data_inner(
                 tile_freqs, max_meld_count - 1, current_tile, use_table
             )
             _combine_data(data, data_to_add, 2, 0b1_001_000_000 >> current_tile)
+            tile_freqs[current_tile] += 1
             tile_freqs[current_tile + 1] += 1
 
+            if (data[2 * max_meld_count + 1] >> 9) == 3 * max_meld_count + 2:
+                # we have a full hand, no need to check further
+                return data
+
         # try a incomplete meld with just 1 tile
+        tile_freqs[current_tile] -= 1
         data_to_add = _suit_shanten_data_inner(
             tile_freqs, max_meld_count - 1, current_tile, use_table
         )
         _combine_data(data, data_to_add, 1, 0b11_111_000_000 >> current_tile)
-
         tile_freqs[current_tile] += 1
+
+        if (data[2 * max_meld_count + 1] >> 9) == 3 * max_meld_count + 2:
+            # we have a full hand, no need to check further
+            return data
 
     # end for; we have tried all melds with lowest tile >= first_tile
     return data
