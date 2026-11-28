@@ -1,3 +1,5 @@
+from collections.abc import Iterable
+
 from ..tile import TileValue, all_tiles, orphans, tile_value_top
 
 from .suit_shanten_table import SUIT_SHANTEN_TABLE
@@ -251,41 +253,53 @@ def _suit_shanten_data_inner(
     # end for; we have tried all melds with lowest tile >= first_tile
     return data
 
+MAX_TILE_VALUE = 40
+
+def _tiles_to_flags(tiles: Iterable[TileValue]) -> int:
+    flags = 0
+    for tile in tiles:
+        flags |= 1 << (MAX_TILE_VALUE - tile)
+    return flags
+
+def _flags_to_tiles(flags: int) -> frozenset[TileValue]:
+    result: list[TileValue] = []
+    tile_end_offset = MAX_TILE_VALUE
+    while flags != 0:
+        if (flags % 2) != 0:
+            result.append(tile_end_offset)
+        tile_end_offset -= 1
+        flags //= 2
+    return frozenset(result)
+
+ALL_TILES_FLAGS = _tiles_to_flags(all_tiles)
+ORPHANS_FLAGS = _tiles_to_flags(orphans)
 
 def standard_shanten(
     tile_freqs: list[int], meld_count: int
-) -> tuple[int, frozenset[TileValue]]:
-    def flag_to_tiles(flags: int, tile_end_offset: TileValue) -> frozenset[TileValue]:
-        result: list[TileValue] = []
-        while flags != 0:
-            if (flags % 2) != 0:
-                result.append(tile_end_offset)
-            tile_end_offset -= 1
-            flags //= 2
-        return frozenset(result)
+) -> tuple[int, int]:
 
     suit0_data = [
-        (datum[0], flag_to_tiles(datum[1], 9))
+        (datum[0], datum[1] << (MAX_TILE_VALUE - 9))
         for datum in suit_shanten_data(tile_freqs[1:10])
     ]
     suit1_data = [
-        (datum[0], flag_to_tiles(datum[1], 19))
+        (datum[0], datum[1] << (MAX_TILE_VALUE - 19))
         for datum in suit_shanten_data(tile_freqs[11:20])
     ]
     suit2_data = [
-        (datum[0], flag_to_tiles(datum[1], 29))
+        (datum[0], datum[1] << (MAX_TILE_VALUE - 29))
         for datum in suit_shanten_data(tile_freqs[21:30])
     ]
     honours_data = [
-        (datum[0], flag_to_tiles(datum[1], 37))
+        (datum[0], datum[1] << (MAX_TILE_VALUE - 37))
         for datum in honours_shanten_data(tile_freqs[31:38])
     ]
 
     def combine_data(
-        data1: list[tuple[int, frozenset[TileValue]]],
-        data2: list[tuple[int, frozenset[TileValue]]],
-    ) -> list[tuple[int, frozenset[TileValue]]]:
-        data: list[tuple[int, frozenset[TileValue]]] = [(0, frozenset())] * 10
+        data1: list[tuple[int, int]],
+        data2: list[tuple[int, int]],
+    ) -> list[tuple[int, int]]:
+        data: list[tuple[int, int]] = [(0, 0)] * 10
         for k1, datum1 in enumerate(data1):
             for k2, datum2 in enumerate(data2):
                 if (k1 % 2) == 1 and (k2 % 2) == 1:
@@ -312,43 +326,43 @@ def standard_shanten(
     return data[meld_count * 2 + 1]
 
 
-def seven_pairs_shanten(tile_freqs: list[int]) -> tuple[int, frozenset[TileValue]]:
-    tiles2: set[int] = set()
+def seven_pairs_shanten(tile_freqs: list[int]) -> tuple[int, int]:
+    tiles2_flags = 0
     tiles2_count = 0
-    tiles1: set[int] = set()
+    tiles1_flags = 0
     tiles1_count = 0
     for tile, freq in enumerate(tile_freqs):
         if freq >= 2:
-            tiles2.add(tile)
+            tiles2_flags |= 1 << (MAX_TILE_VALUE - tile)
             tiles2_count += 1
         elif freq == 1:
-            tiles1.add(tile)
+            tiles1_flags |= 1 << (MAX_TILE_VALUE - tile)
             tiles1_count += 1
 
     if tiles2_count >= 7:
-        return (14, frozenset())
+        return (14, 0)
 
     if tiles2_count + tiles1_count >= 7:
-        return (7 + tiles2_count, frozenset(tiles1))
+        return (7 + tiles2_count, tiles1_flags)
 
-    return (tiles2_count * 2 + tiles1_count, all_tiles - tiles2)
+    return (tiles2_count * 2 + tiles1_count, ALL_TILES_FLAGS & ~tiles2_flags)
 
 
-def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, frozenset[TileValue]]:
-    my_orphans: set[int] = set()
+def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, int]:
+    orphans_flags = 0
     orphan_count = 0
     pair_orphan_count = 0
     for orphan in orphans:
         freq = tile_freqs[orphan]
         if freq >= 1:
-            my_orphans.add(orphan)
+            orphans_flags |= 1 << (MAX_TILE_VALUE - orphan)
             orphan_count += 1
         if freq >= 2:
             pair_orphan_count += 1
     if pair_orphan_count > 0:
-        return (orphan_count + 1, orphans - my_orphans)
+        return (orphan_count + 1, ORPHANS_FLAGS & ~orphans_flags)
     else:
-        return (orphan_count, orphans)
+        return (orphan_count, ORPHANS_FLAGS)
 
 
 def calculate_shanten(
@@ -363,9 +377,9 @@ def calculate_shanten(
             tile_freqs[tile] += 1
 
     def combine_datum(
-        datum1: tuple[int, frozenset[TileValue]],
-        datum2: tuple[int, frozenset[TileValue]],
-    ) -> tuple[int, frozenset[TileValue]]:
+        datum1: tuple[int, int],
+        datum2: tuple[int, int],
+    ) -> tuple[int, int]:
         if datum1[0] > datum2[0]:
             return datum1
         elif datum1[0] < datum2[0]:
@@ -383,9 +397,9 @@ def calculate_shanten(
         )
 
     if is_3player:
-        datum = (datum[0], datum[1] - {2, 3, 4, 5, 6, 7, 8})
+        datum = (datum[0], datum[1] & ~(0b011_111_110 << (MAX_TILE_VALUE - 9)))
 
     return (
         meld_count * 3 + 1 - datum[0],
-        datum[1],
+        _flags_to_tiles(datum[1]),
     )
