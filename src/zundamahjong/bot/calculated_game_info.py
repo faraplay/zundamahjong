@@ -17,6 +17,7 @@ class CalculatedGameInfo:
         self.info = info
         self.unseen_frequencies = unseen_frequencies(info)
         self.is_closed_hand = is_closed(info)
+        self.has_flowers = has_flowers(info)
         self.called_orphan = called_orphan(info)
         self.yakuhai_values = yakuhai_values(info)
 
@@ -50,6 +51,10 @@ def is_closed(info: AllGameInfo) -> bool:
         call.call_type == CallType.CLOSED_KAN
         for call in info.round_info.calls[info.player_index]
     )
+
+
+def has_flowers(info: AllGameInfo) -> bool:
+    return any(tile_id_is_flower(tile) for tile in info.player_info.hand)
 
 
 def called_orphan(info: AllGameInfo) -> bool:

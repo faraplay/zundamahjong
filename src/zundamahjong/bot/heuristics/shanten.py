@@ -2,11 +2,7 @@ from collections.abc import Sequence
 
 from ...mahjong.action import Action, ActionType
 from ...mahjong.shanten.calculate_shanten import calculate_shanten
-from ...mahjong.tile import (
-    TileId,
-    get_tile_value,
-    tile_id_is_flower,
-)
+from ...mahjong.tile import TileId, get_tile_value
 
 from ..calculated_game_info import CalculatedGameInfo
 
@@ -14,7 +10,7 @@ from ..calculated_game_info import CalculatedGameInfo
 def prefer_low_shanten_high_ukeire(
     action: Action, calculated_info: CalculatedGameInfo
 ) -> int:
-    if any(tile_id_is_flower(tile) for tile in calculated_info.info.player_info.hand):
+    if calculated_info.has_flowers:
         return 0
     if (
         action.action_type == ActionType.DISCARD
