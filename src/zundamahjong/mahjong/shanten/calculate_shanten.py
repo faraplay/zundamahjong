@@ -183,72 +183,71 @@ def _suit_shanten_data_inner(
         # first two rows are accurate
         return data
 
-    freqs_copy = tile_freqs.copy()
     for current_tile in range(first_tile, 9):
         # skip if we have none of current tile
         if tile_freqs[current_tile] == 0:
             continue
 
-        freqs_copy[current_tile] -= 1
+        tile_freqs[current_tile] -= 1
 
         # see if we have three of current_tile
-        if tile_freqs[current_tile] >= 3:
+        if tile_freqs[current_tile] >= 2:
             # no point trying two of the current tile if a third exists
             # so we only try the meld of three
-            freqs_copy[current_tile] -= 2
+            tile_freqs[current_tile] -= 2
             data_to_add = _suit_shanten_data_inner(
-                freqs_copy, max_meld_count - 1, current_tile, use_table
+                tile_freqs, max_meld_count - 1, current_tile, use_table
             )
             _combine_data(data, data_to_add, 3, 0)
-            freqs_copy[current_tile] += 2
+            tile_freqs[current_tile] += 2
 
         # see if we have two of current tile
-        elif tile_freqs[current_tile] == 2:
-            freqs_copy[current_tile] -= 1
+        elif tile_freqs[current_tile] == 1:
+            tile_freqs[current_tile] -= 1
             data_to_add = _suit_shanten_data_inner(
-                freqs_copy, max_meld_count - 1, current_tile, use_table
+                tile_freqs, max_meld_count - 1, current_tile, use_table
             )
             _combine_data(data, data_to_add, 2, 0b100_000_000 >> current_tile)
-            freqs_copy[current_tile] += 1
+            tile_freqs[current_tile] += 1
 
         # see if we have any of the nextnext tile
-        if current_tile + 2 < 9 and tile_freqs[current_tile + 2]:
-            freqs_copy[current_tile + 2] -= 1
+        if current_tile + 2 < 9 and tile_freqs[current_tile + 2] > 0:
+            tile_freqs[current_tile + 2] -= 1
             # see if we have any of the next tile
-            if tile_freqs[current_tile + 1]:
+            if tile_freqs[current_tile + 1] > 0:
                 # no point trying (tile, tile+2) when tile+1 exists
                 # just try using the meld tile, tile+1, tile+2
-                freqs_copy[current_tile + 1] -= 1
+                tile_freqs[current_tile + 1] -= 1
                 data_to_add = _suit_shanten_data_inner(
-                    freqs_copy, max_meld_count - 1, current_tile, use_table
+                    tile_freqs, max_meld_count - 1, current_tile, use_table
                 )
                 _combine_data(data, data_to_add, 3, 0)
-                freqs_copy[current_tile + 1] += 1
+                tile_freqs[current_tile + 1] += 1
             else:
                 # try an incomplete meld with tile, tile + 2
                 data_to_add = _suit_shanten_data_inner(
-                    freqs_copy, max_meld_count - 1, current_tile, use_table
+                    tile_freqs, max_meld_count - 1, current_tile, use_table
                 )
                 _combine_data(data, data_to_add, 2, 0b010_000_000 >> current_tile)
-            freqs_copy[current_tile + 2] += 1
+            tile_freqs[current_tile + 2] += 1
 
         # see if we have any of the next tile
-        if current_tile + 1 < 9 and tile_freqs[current_tile + 1]:
-            freqs_copy[current_tile + 1] -= 1
+        if current_tile + 1 < 9 and tile_freqs[current_tile + 1] > 0:
+            tile_freqs[current_tile + 1] -= 1
             # try an incomplete meld with tile, tile + 1
             data_to_add = _suit_shanten_data_inner(
-                freqs_copy, max_meld_count - 1, current_tile, use_table
+                tile_freqs, max_meld_count - 1, current_tile, use_table
             )
             _combine_data(data, data_to_add, 2, 0b1_001_000_000 >> current_tile)
-            freqs_copy[current_tile + 1] += 1
+            tile_freqs[current_tile + 1] += 1
 
         # try a incomplete meld with just 1 tile
         data_to_add = _suit_shanten_data_inner(
-            freqs_copy, max_meld_count - 1, current_tile, use_table
+            tile_freqs, max_meld_count - 1, current_tile, use_table
         )
         _combine_data(data, data_to_add, 1, 0b11_111_000_000 >> current_tile)
 
-        freqs_copy[current_tile] += 1
+        tile_freqs[current_tile] += 1
 
     # end for; we have tried all melds with lowest tile >= first_tile
     return data
