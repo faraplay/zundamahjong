@@ -1,11 +1,15 @@
+from collections.abc import Sequence
 from typing import final
 
 from ..mahjong.call import get_call_tiles, CallType
 from ..mahjong.info import AllGameInfo
+from ..mahjong.shanten.calculate_shanten import calculate_shanten
 from ..mahjong.tile import (
+    TileId,
     TileValue,
     all_tiles,
     get_tile_value,
+    get_tile_values,
     tile_id_is_flower,
     orphans,
 )
@@ -20,6 +24,18 @@ class CalculatedGameInfo:
         self.has_flowers = has_flowers(info)
         self.called_orphan = called_orphan(info)
         self.yakuhai_values = yakuhai_values(info)
+        self.cached_shantens: dict[
+            tuple[TileValue, ...], tuple[int, frozenset[TileValue]]
+        ] = {}
+
+    def get_shanten(self, tiles: Sequence[TileId]) -> tuple[int, frozenset[TileValue]]:
+        tile_values = tuple(sorted(get_tile_values(tiles)))
+        result = self.cached_shantens.get(tile_values)
+        if result is not None:
+            return result
+        result = calculate_shanten(tile_values, self.info.player_count == 3)
+        self.cached_shantens[tile_values] = result
+        return result
 
 
 def unseen_frequencies(info: AllGameInfo) -> dict[TileValue, int]:

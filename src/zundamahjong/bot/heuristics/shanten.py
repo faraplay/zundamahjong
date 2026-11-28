@@ -1,8 +1,7 @@
 from collections.abc import Sequence
 
 from ...mahjong.action import Action, ActionType
-from ...mahjong.shanten.calculate_shanten import calculate_shanten
-from ...mahjong.tile import TileId, get_tile_value
+from ...mahjong.tile import TileId
 
 from ..calculated_game_info import CalculatedGameInfo
 
@@ -50,10 +49,7 @@ def prefer_low_shanten_high_ukeire(
 def get_shanten_score(
     hand: Sequence[TileId], calculated_info: CalculatedGameInfo
 ) -> int:
-    (shanten, useful_tiles) = calculate_shanten(
-        [get_tile_value(tile) for tile in hand],
-        is_3player=(calculated_info.info.player_count == 3),
-    )
+    (shanten, useful_tiles) = calculated_info.get_shanten(hand)
     useful_tiles_count = sum(
         calculated_info.unseen_frequencies[tile_value] for tile_value in useful_tiles
     )
