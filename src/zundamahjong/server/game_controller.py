@@ -9,7 +9,8 @@ from ..bot.bot import calculate_bot_action
 from ..mahjong.action import Action, animation_length
 from ..mahjong.game import Game
 from ..mahjong.game_options import GameOptions
-from ..mahjong.info import AllGameInfo, HistoryItem
+from ..mahjong.info import AllGameInfo
+from ..mahjong.action import HistoryItem
 from ..types.player import BotPlayer, Player
 from .sio import sio
 
@@ -40,7 +41,7 @@ class GameController:
         with self._lock:
             self._emit_info_all_inner(self._game.round.history)
         delay = sum(
-            animation_length(history_item[1])
+            animation_length(history_item.action)
             for history_item in self._game.round.history
         )
         sleep(delay)
@@ -63,7 +64,7 @@ class GameController:
 
     def submit_action(
         self, player: Player, action: Action, history_index: int, is_user: bool = True
-    ) -> list[tuple[int, Action]] | None:
+    ) -> list[HistoryItem] | None:
         """
         Submit a player's action to the game.
 
@@ -83,7 +84,7 @@ class GameController:
         if is_user:
             if history_updates is not None:
                 delay = sum(
-                    animation_length(history_item[1])
+                    animation_length(history_item.action)
                     for history_item in history_updates
                 )
                 sleep(delay)
@@ -105,7 +106,7 @@ class GameController:
             self._game.start_next_round()
             self._emit_info_all_inner(self._game.round.history)
         delay = sum(
-            animation_length(history_item[1])
+            animation_length(history_item.action)
             for history_item in self._game.round.history
         )
         sleep(delay)
@@ -155,7 +156,7 @@ class GameController:
                 # submit_action changed the game state, restart loop
                 player_index = 0
                 delay = sum(
-                    animation_length(history_item[1])
+                    animation_length(history_item.action)
                     for history_item in history_updates
                 )
                 sleep(delay)
@@ -169,17 +170,14 @@ class GameController:
         except ValueError:
             raise Exception(f"Player {player.id} not found in this game!")
 
-    def _info(self, index: int, history_updates: list[tuple[int, Action]]) -> AllInfo:
+    def _info(self, index: int, history_updates: list[HistoryItem]) -> AllInfo:
         return AllInfo(
             all_game_info=self._game.info(index),
             players=self._players,
-            history_updates=[
-                HistoryItem(player_index=history_item[0], action=history_item[1])
-                for history_item in history_updates
-            ],
+            history_updates=history_updates,
         )
 
-    def _emit_info_all_inner(self, history_updates: list[tuple[int, Action]]) -> None:
+    def _emit_info_all_inner(self, history_updates: list[HistoryItem]) -> None:
         for index, player in enumerate(self._players):
             sio.emit(
                 "info", self._info(index, history_updates).model_dump(), to=player.id

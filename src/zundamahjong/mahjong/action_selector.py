@@ -1,6 +1,6 @@
 from typing import final
 
-from .action import Action
+from .action import Action, HistoryItem
 from .round import Round, RoundStatus
 
 
@@ -27,7 +27,7 @@ class ActionSelector:
 
     def submit_action(
         self, player_index: int, action: Action, history_index: int
-    ) -> list[tuple[int, Action]] | None:
+    ) -> list[HistoryItem] | None:
         """
         Submit an action for a player at a given moment (specified by
         the :py:data:`history_index` argument) in the round.
@@ -50,7 +50,7 @@ class ActionSelector:
         :param action: The action to submit.
         :param history_index: The total number of actions performed so far
                               in the game when the player submitted the action.
-        :return: A list of tuples containing the player index and the
+        :return: A list of HistoryItems containing the player index and the
                  :py:class:`Action` of each action performed in the round
                  after this action was submitted, or ``None`` if the
                  :py:data:`history_index` argument does not match.
@@ -63,7 +63,7 @@ class ActionSelector:
     def _reset_submitted_actions(self) -> None:
         self._submitted_actions: list[Action | None] = [None] * self._player_count
 
-    def _resolve_actions(self) -> list[tuple[int, Action]]:
+    def _resolve_actions(self) -> list[HistoryItem]:
         action_resolve_count = 0
         while self._round.status != RoundStatus.END:
             playeraction = self._round.get_priority_action(self._submitted_actions)

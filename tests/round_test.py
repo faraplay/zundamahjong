@@ -15,6 +15,7 @@ from zundamahjong.mahjong.action import (
     AddKanAction,
     ClosedKanAction,
     HandTileAction,
+    HistoryItem,
     OpenCallAction,
     OpenKanAction,
     SimpleAction,
@@ -37,11 +38,21 @@ class TestRound:
         assert round.status == RoundStatus.PLAY
         assert round.discard_tiles == []
         assert round.history == [
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
         ]
 
     def test_fixed_deck_start_hands(self) -> None:
@@ -479,20 +490,49 @@ class TestRound:
         round.do_action(1, SimpleAction(action_type=ActionType.CONTINUE))
         round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=21))
         assert round.history == [
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, HandTileAction(action_type=ActionType.DISCARD, tile=90)),
-            (1, OpenCallAction(action_type=ActionType.PON, other_tiles=(91, 92))),
-            (1, HandTileAction(action_type=ActionType.DISCARD, tile=213)),
-            (0, OpenCallAction(action_type=ActionType.PON, other_tiles=(210, 211))),
-            (0, HandTileAction(action_type=ActionType.DISCARD, tile=10)),
-            (1, SimpleAction(action_type=ActionType.DRAW)),
-            (
-                1,
-                AddKanAction(
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.DISCARD, tile=90),
+            ),
+            HistoryItem(
+                player_index=1,
+                action=OpenCallAction(action_type=ActionType.PON, other_tiles=(91, 92)),
+            ),
+            HistoryItem(
+                player_index=1,
+                action=HandTileAction(action_type=ActionType.DISCARD, tile=213),
+            ),
+            HistoryItem(
+                player_index=0,
+                action=OpenCallAction(
+                    action_type=ActionType.PON, other_tiles=(210, 211)
+                ),
+            ),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.DISCARD, tile=10),
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.DRAW)
+            ),
+            HistoryItem(
+                player_index=1,
+                action=AddKanAction(
                     tile=93,
                     pon_call=OpenCall(
                         call_type=CallType.PON,
@@ -502,8 +542,13 @@ class TestRound:
                     ),
                 ),
             ),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, HandTileAction(action_type=ActionType.DISCARD, tile=21)),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1,
+                action=HandTileAction(action_type=ActionType.DISCARD, tile=21),
+            ),
         ]
 
     def test_ron(self) -> None:
@@ -634,19 +679,49 @@ class TestRound:
     def test_auto_flower_history(self) -> None:
         round = Round(tiles=test_deck3, options=GameOptions(auto_replace_flowers=True))
         assert round.history == [
-            (0, HandTileAction(action_type=ActionType.FLOWER, tile=410)),
-            (0, HandTileAction(action_type=ActionType.FLOWER, tile=430)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, HandTileAction(action_type=ActionType.FLOWER, tile=420)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, HandTileAction(action_type=ActionType.FLOWER, tile=440)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=410),
+            ),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=430),
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=420),
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=440),
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
         ]
 
     def test_sub_round_auto_flower_history(self) -> None:
@@ -656,35 +731,89 @@ class TestRound:
             options=GameOptions(auto_replace_flowers=True),
         )
         assert round.history == [
-            (1, HandTileAction(action_type=ActionType.FLOWER, tile=410)),
-            (1, HandTileAction(action_type=ActionType.FLOWER, tile=430)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, HandTileAction(action_type=ActionType.FLOWER, tile=420)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, HandTileAction(action_type=ActionType.FLOWER, tile=440)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
+            HistoryItem(
+                player_index=1,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=410),
+            ),
+            HistoryItem(
+                player_index=1,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=430),
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=420),
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=440),
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
         ]
 
     def test_auto_flower_one_person_draw_flower(self) -> None:
         round = Round(tiles=test_deck5, options=GameOptions(auto_replace_flowers=True))
         assert round.history == [
-            (0, HandTileAction(action_type=ActionType.FLOWER, tile=410)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, HandTileAction(action_type=ActionType.FLOWER, tile=420)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
-            (1, SimpleAction(action_type=ActionType.CONTINUE)),
-            (2, SimpleAction(action_type=ActionType.CONTINUE)),
-            (3, SimpleAction(action_type=ActionType.CONTINUE)),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=410),
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.FLOWER, tile=420),
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=2, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=3, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
         ]
 
     def test_manual_flower_start(self) -> None:

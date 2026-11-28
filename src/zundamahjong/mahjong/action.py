@@ -237,3 +237,12 @@ class ActionList:
                         to add to the list.
         """
         self._actions.extend(actions)
+
+
+class HistoryItem(BaseModel):
+    """
+    Represents an action taken and the player who performed it in a round of Mahjong.
+    """
+
+    player_index: int
+    action: Action

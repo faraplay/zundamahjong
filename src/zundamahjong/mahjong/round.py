@@ -8,6 +8,7 @@ from .action import (
     Action,
     ActionList,
     ActionType,
+    HistoryItem,
     SimpleAction,
     call_action_types,
 )
@@ -157,7 +158,7 @@ class Round:
 
         self._current_player = sub_round
         self._status = RoundStatus.START
-        self._history: list[tuple[int, Action]] = []
+        self._history: list[HistoryItem] = []
         self._win: Win | None = None
 
         self._calculate_allowed_actions()
@@ -299,7 +300,7 @@ class Round:
         )
 
     @property
-    def history(self) -> list[tuple[int, Action]]:
+    def history(self) -> list[HistoryItem]:
         "A list of all the actions taken in this round."
         return self._history
 
@@ -353,7 +354,7 @@ class Round:
         if action not in self.allowed_actions[player].actions:
             raise InvalidMoveException(action, self.allowed_actions[player].actions)
         _do_action_funcs[action.action_type](self, player, action)
-        self._history.append((player, action))
+        self._history.append(HistoryItem(player_index=player, action=action))
         self._calculate_allowed_actions()
         if self._status == RoundStatus.END:
             self._end_callback()
@@ -414,17 +415,17 @@ class Round:
     def _next_player(self, player: int) -> int:
         return (player + 1) % self._player_count
 
-    def _is_instant(self, player: int, history_items: list[tuple[int, Action]]) -> bool:
+    def _is_instant(self, player: int, history_items: list[HistoryItem]) -> bool:
         return not any(
-            (action.action_type in call_action_types)
+            (history_item.action.action_type in call_action_types)
             or (
-                history_player == player
+                history_item.player_index == player
                 and (
-                    action.action_type == ActionType.DISCARD
-                    or action.action_type == ActionType.RIICHI
+                    history_item.action.action_type == ActionType.DISCARD
+                    or history_item.action.action_type == ActionType.RIICHI
                 )
             )
-            for history_player, action in history_items
+            for history_item in history_items
         )
 
     @_register_allowed_actions(RoundStatus.START)
@@ -642,8 +643,8 @@ class Round:
             (
                 index
                 for index, history_item in enumerate(self._history)
-                if history_item[0] == player
-                and history_item[1].action_type == ActionType.RIICHI
+                if history_item.player_index == player
+                and history_item.action.action_type == ActionType.RIICHI
             ),
             None,
         )
@@ -697,8 +698,8 @@ class Round:
 
         after_flower_count = 0
         after_kan_count = 0
-        for player, action in reversed(self._history):
-            action_type = action.action_type
+        for history_item in reversed(self._history):
+            action_type = history_item.action.action_type
             if action_type == ActionType.FLOWER:
                 after_flower_count += 1
             elif (
