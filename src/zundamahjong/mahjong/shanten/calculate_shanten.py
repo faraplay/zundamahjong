@@ -297,6 +297,16 @@ def _flags_to_tiles(flags: int) -> frozenset[TileValue]:
 ALL_TILES_FLAGS = _tiles_to_flags(all_tiles)
 ORPHANS_FLAGS = _tiles_to_flags(orphans)
 
+COMBINE_DATA_INDICES = [
+    [
+        (k1, k2)
+        for k1 in range(2 * meld_count + 2)
+        for k2 in range(2 * meld_count + 2)
+        if k1 + k2 < 2 * meld_count + 2 and (k1 & k2 & 1) == 0
+    ]
+    for meld_count in range(5)
+]
+
 
 def standard_shanten(tile_freqs: list[int], meld_count: int) -> tuple[int, int]:
     suit0_data = [
@@ -321,30 +331,43 @@ def standard_shanten(tile_freqs: list[int], meld_count: int) -> tuple[int, int]:
         data2: list[tuple[int, int]],
     ) -> list[tuple[int, int]]:
         data: list[tuple[int, int]] = [(0, 0)] * 10
-        for k1, datum1 in enumerate(data1):
-            for k2, datum2 in enumerate(data2):
-                if (k1 % 2) == 1 and (k2 % 2) == 1:
-                    # both datums have a pair, skip
-                    continue
-                if k1 + k2 >= 10:
-                    # too many melds, skip this and all larger values of k2
-                    break
-                used_tile_count = datum1[0] + datum2[0]
-                useful_tiles_set = datum1[1] | datum2[1]
-                existing_datum = data[k1 + k2]
-                if used_tile_count > existing_datum[0]:
-                    data[k1 + k2] = (used_tile_count, useful_tiles_set)
-                elif used_tile_count == existing_datum[0]:
-                    data[k1 + k2] = (
-                        used_tile_count,
-                        existing_datum[1] | useful_tiles_set,
-                    )
+        for k1, k2 in COMBINE_DATA_INDICES[meld_count]:
+            datum1 = data1[k1]
+            datum2 = data2[k2]
+            used_tile_count = datum1[0] + datum2[0]
+            useful_tiles_set = datum1[1] | datum2[1]
+            existing_datum = data[k1 + k2]
+            if used_tile_count > existing_datum[0]:
+                data[k1 + k2] = (used_tile_count, useful_tiles_set)
+            elif used_tile_count == existing_datum[0]:
+                data[k1 + k2] = (
+                    used_tile_count,
+                    existing_datum[1] | useful_tiles_set,
+                )
         return data
 
-    data = combine_data(
+    def combine_data_get_datum(
+        data1: list[tuple[int, int]],
+        data2: list[tuple[int, int]],
+    ) -> tuple[int, int]:
+        data: tuple[int, int] = (0, 0)
+        for k1 in range(2 * meld_count + 2):
+            datum1 = data1[k1]
+            datum2 = data2[2 * meld_count + 1 - k1]
+            used_tile_count = datum1[0] + datum2[0]
+            useful_tiles_set = datum1[1] | datum2[1]
+            if used_tile_count > data[0]:
+                data = (used_tile_count, useful_tiles_set)
+            elif used_tile_count == data[0]:
+                data = (
+                    used_tile_count,
+                    data[1] | useful_tiles_set,
+                )
+        return data
+
+    return combine_data_get_datum(
         combine_data(suit0_data, suit1_data), combine_data(suit2_data, honours_data)
     )
-    return data[meld_count * 2 + 1]
 
 
 def seven_pairs_shanten(tile_freqs: list[int]) -> tuple[int, int]:
