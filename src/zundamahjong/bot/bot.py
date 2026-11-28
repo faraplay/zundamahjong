@@ -35,11 +35,10 @@ def calculate_bot_action(info: AllGameInfo) -> Action:
         return info.player_info.actions[0]
 
     calculated_info = CalculatedGameInfo(info)
-    action_scores = {action: 0 for action in info.player_info.actions}
 
-    for action in action_scores:
-        for heuristic in HEURISTICS:
-            action_scores[action] += heuristic(action, calculated_info)
-
-    best_action, _ = max(action_scores.items(), key=lambda a: a[1])
-    return best_action
+    return max(
+        info.player_info.actions,
+        key=lambda action: sum(
+            heuristic(action, calculated_info) for heuristic in HEURISTICS
+        ),
+    )
