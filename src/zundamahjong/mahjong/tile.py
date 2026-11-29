@@ -81,11 +81,22 @@ def is_number(tile: TileValue) -> bool:
     return tile < 30
 
 
+def is_flower(tile: TileValue) -> bool:
+    """
+    Return True if the tile value corresponds to a flower tile.
+    """
+    return tile > 40
+
+
 def tile_id_is_flower(tile: TileId) -> bool:
     """
     Return True if the tile is a flower tile.
     """
     return get_tile_value(tile) > 40
+
+
+def tile_to_flags(tile: TileId) -> TileValueFlags:
+    return 1 << (MAX_TILE_VALUE - tile // N)
 
 
 def tile_value_to_flag(tile: TileValue) -> TileValueFlags:

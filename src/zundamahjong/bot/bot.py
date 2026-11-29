@@ -8,6 +8,7 @@ from .heuristics.action_type import (
     prefer_closed_hand,
 )
 from .heuristics.all_simples import prefer_discarding_orphans
+from .heuristics.defend import defend
 from .heuristics.shanten import prefer_low_shanten_high_ukeire
 from .heuristics.yakuhai import call_yakuhai
 
@@ -20,6 +21,7 @@ HEURISTICS = [
     prefer_riichi,
     call_yakuhai,
     prefer_discarding_orphans,
+    defend,
 ]
 
 

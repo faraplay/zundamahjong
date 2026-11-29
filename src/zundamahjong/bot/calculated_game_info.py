@@ -24,6 +24,7 @@ from ..mahjong.tile import (
     get_tile_value,
     get_tile_values,
     tile_id_is_flower,
+    tile_to_flags,
 )
 
 
@@ -38,6 +39,13 @@ class CalculatedGameInfo:
         self.yakuhai_values = yakuhai_values(info)
         self.hand_target_meld_count = hand_target_meld_count(info)
         self.hand_suit_freqs = hand_suit_freqs(info)
+
+        self.progress_estimates = [
+            progress_estimate(info, player) for player in range(info.player_count)
+        ]
+        self.player_furiten_tiles = [
+            furiten_tiles(info, player) for player in range(info.player_count)
+        ]
 
         self._cached_shantens: dict[
             tuple[TileValue, ...], tuple[int, TileValueFlags]
@@ -187,6 +195,51 @@ def yakuhai_values(info: AllGameInfo) -> frozenset[TileValue]:
     if info.player_count == 3:
         values.add(34)
     return frozenset(values)
+
+
+def progress_estimate(info: AllGameInfo, player: int) -> int:
+    if player == info.player_index:
+        return 0
+    return 12 if info.round_info.riichi_discard_indexes[player] is not None else 0
+
+
+def furiten_tiles(info: AllGameInfo, player: int) -> TileValueFlags:
+    if player == info.player_index:
+        return 0
+    flags = 0
+    for discard in reversed(info.round_info.discards):
+        if discard.is_new:
+            continue
+        if discard.is_closed_kan:
+            continue
+        if tile_id_is_flower(discard.tile):
+            continue
+        flags |= tile_to_flags(discard.tile)
+        if discard.player == player:
+            break
+
+    for discard in info.round_info.discards:
+        if (
+            discard.player == player
+            and not discard.is_added_kan
+            and not discard.is_closed_kan
+            and not tile_id_is_flower(discard.tile)
+        ):
+            flags |= tile_to_flags(discard.tile)
+
+    riichi_discard_index = info.round_info.riichi_discard_indexes[player]
+    if riichi_discard_index is None:
+        return flags
+
+    for discard in reversed(info.round_info.discards[riichi_discard_index:]):
+        if (
+            not discard.is_new
+            and not discard.is_closed_kan
+            and not tile_id_is_flower(discard.tile)
+        ):
+            flags |= tile_to_flags(discard.tile)
+
+    return flags
 
 
 def hand_target_meld_count(info: AllGameInfo) -> int:
