@@ -4,7 +4,6 @@ from typing import final
 from ..mahjong.call import get_call_tiles, CallType
 from ..mahjong.info import AllGameInfo
 from ..mahjong.shanten.calculate_shanten import (
-    SUIT_LAST_TILES,
     calculate_shanten,
     combine_data,
     combine_data_get_datum,
@@ -204,12 +203,6 @@ def calculate_suit_shanten_data(
     suit: int, suit_freqs: list[int]
 ) -> list[tuple[int, TileValueFlags]]:
     if suit == 3:
-        return [
-            (datum[0], datum[1] << (MAX_TILE_VALUE - SUIT_LAST_TILES[3]))
-            for datum in honours_shanten_data(suit_freqs)
-        ]
+        return honours_shanten_data(suit_freqs)
     else:
-        return [
-            (datum[0], datum[1] << (MAX_TILE_VALUE - SUIT_LAST_TILES[suit]))
-            for datum in suit_shanten_data(suit_freqs)
-        ]
+        return suit_shanten_data(suit, suit_freqs)

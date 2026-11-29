@@ -4,6 +4,7 @@ import sys
 import time
 import zlib
 
+from ..tile import MAX_TILE_VALUE
 from .calculate_shanten import suit_shanten_data
 from .suit_shanten_table import (
     SUIT_TABLE_VERSION,
@@ -19,8 +20,10 @@ def generate_table(max_tile_count: int) -> dict[tuple[int, ...], list[int]]:
     freqs_list.sort(key=sum)
     for tile_freqs in freqs_list:
         table[tuple(tile_freqs)] = [
-            used_tile_count << 9 | useful_tiles
-            for (used_tile_count, useful_tiles) in suit_shanten_data(tile_freqs, table)
+            used_tile_count << 9 | useful_tiles >> (MAX_TILE_VALUE - 9)
+            for (used_tile_count, useful_tiles) in suit_shanten_data(
+                0, tile_freqs, table
+            )
         ]
     return table
 
