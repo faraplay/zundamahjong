@@ -34,6 +34,7 @@ from .tile import (
     is_number,
     tile_id_is_flower,
     tile_value_to_flag,
+    tiles_to_flags,
 )
 
 
@@ -180,10 +181,13 @@ class Hand:
             return []
 
         buckets = get_tile_value_buckets(self._tiles)
+        unusable_tiles = self._unusable_tiles(buckets)
         return [
             HandTileAction(action_type=ActionType.RIICHI, tile=tile)
-            for bucket in buckets.values()
-            if get_waits([tile for tile in self._tiles if tile != bucket[0]]) != 0
+            for [tile_value, bucket] in buckets.items()
+            if get_waits([tile for tile in self._tiles if tile != bucket[0]])
+            & (~unusable_tiles | tile_value_to_flag(tile_value))
+            != 0
             for tile in bucket
         ]
 
@@ -513,15 +517,17 @@ class Hand:
             self._waits = self._calculate_waits(self._tiles)
         return self._waits
 
+    def _unusable_tiles(self, buckets: dict[TileValue, list[TileId]]) -> TileValueFlags:
+        return tiles_to_flags(
+            [tile_value for [tile_value, tiles] in buckets.items() if len(tiles) == 4]
+        )
+
     def _calculate_waits(self, hand_tiles: list[TileId]) -> TileValueFlags:
         if len(hand_tiles) % 3 != 1:
             return 0
         waits = get_waits(hand_tiles)
         all_tiles_buckets = get_tile_value_buckets(hand_tiles + self.call_tiles)
-        for tileValue, tiles in all_tiles_buckets.items():
-            if len(tiles) == 4:
-                waits &= ~tile_value_to_flag(tileValue)
-        return waits
+        return waits & ~self._unusable_tiles(all_tiles_buckets)
 
     @property
     def is_temporary_furiten(self) -> bool:
