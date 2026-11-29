@@ -101,12 +101,11 @@ def tiles_to_flags(tiles: Iterable[TileValue]) -> TileValueFlags:
 
 def flags_to_tiles(flags: int) -> list[TileValue]:
     result: list[TileValue] = []
-    tile_end_offset = MAX_TILE_VALUE
+    tile_end_offset = MAX_TILE_VALUE + 1
     while flags != 0:
-        if (flags & 1) != 0:
-            result.append(tile_end_offset)
-        tile_end_offset -= 1
-        flags >>= 1
+        last_bit = flags & -flags
+        result.append(tile_end_offset - last_bit.bit_length())
+        flags ^= last_bit
     return result
 
 
