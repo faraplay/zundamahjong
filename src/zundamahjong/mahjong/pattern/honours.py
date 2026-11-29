@@ -1,4 +1,4 @@
-from ..tile import dragons, honour_suit, winds
+from ..tile import honour_suit, tile_value_to_flag, DRAGONS_FLAGS, WINDS_FLAGS
 from .pattern_calculator import PatternCalculator, register_pattern
 
 
@@ -12,13 +12,8 @@ def little_three_dragons(self: PatternCalculator) -> int:
     The hand contains two triplets or quads of dragons,
     and a pair of the third dragon.
     """
-    total = 0
-    for tile in dragons:
-        tile_count = self.hand_tiles.count(tile)
-        if tile_count == 4:
-            tile_count = 3
-        total += tile_count
-    return int(total == 8)
+    non_triplet_dragons = DRAGONS_FLAGS & ~self.triplet_tiles
+    return int(non_triplet_dragons == tile_value_to_flag(self.pair_tile))
 
 
 @register_pattern(
@@ -30,7 +25,7 @@ def big_three_dragons(self: PatternCalculator) -> int:
     """
     The hand contains three triplets or quads of dragons.
     """
-    return dragons <= self.triplet_tiles
+    return int(DRAGONS_FLAGS & ~self.triplet_tiles == 0)
 
 
 @register_pattern(
@@ -43,13 +38,8 @@ def four_little_winds(self: PatternCalculator) -> int:
     The hand contains three triplets or quads of winds,
     and a pair of the fourth wind.
     """
-    total = 0
-    for tile in winds:
-        tile_count = self.hand_tiles.count(tile)
-        if tile_count == 4:
-            tile_count = 3
-        total += tile_count
-    return int(total == 11)
+    non_triplet_winds = WINDS_FLAGS & ~self.triplet_tiles
+    return int(non_triplet_winds == tile_value_to_flag(self.pair_tile))
 
 
 @register_pattern(
@@ -61,7 +51,7 @@ def four_big_winds(self: PatternCalculator) -> int:
     """
     The hand contains four triplets or quads of winds.
     """
-    return int(winds <= self.triplet_tiles)
+    return int(WINDS_FLAGS & ~self.triplet_tiles == 0)
 
 
 @register_pattern(

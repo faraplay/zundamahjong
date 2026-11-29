@@ -132,24 +132,16 @@ all_tiles = frozenset(
 )
 "A frozenset containing all non-flower tile values."
 
-orphans = frozenset({1, 9, 11, 19, 21, 29, 31, 32, 33, 34, 35, 36, 37})
-"A frozenset containing the values of all orphan tiles."
+orphans = [1, 9, 11, 19, 21, 29, 31, 32, 33, 34, 35, 36, 37]
+"A list of the values of all orphan tiles."
 
 ALL_TILES_FLAGS = tiles_to_flags(all_tiles)
 ORPHANS_FLAGS = tiles_to_flags(orphans)
-
-terminals = frozenset({1, 9, 11, 19, 21, 29})
-"A frozenset containing the values of all terminal tiles."
-
-winds = frozenset({31, 32, 33, 34})
-"A frozenset containing the values of all wind tiles."
-
-dragons = frozenset({35, 36, 37})
-"A frozenset containing the values of all dragon tiles."
-
-green_tiles = frozenset({22, 23, 24, 26, 28, 36})
-"A frozenset containing the values of all green tiles."
-
+ONES_FLAGS = 0b100000000_0_100000000_0_100000000_0_0000000
+TERMINALS_FLAGS = 0b100000001_0_100000001_0_100000001_0_0000000
+WINDS_FLAGS = 0b000000000_0_000000000_0_000000000_0_1111000
+DRAGONS_FLAGS = 0b000000000_0_000000000_0_000000000_0_0000111
+GREEN_TILES_FLAGS = 0b000000000_0_000000000_0_011101010_0_0000010
 
 number_suits = [0, 10, 20]
 "A list of the values of the number suits (characters/dots/bamboos)."

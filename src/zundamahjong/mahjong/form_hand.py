@@ -3,13 +3,14 @@ from collections.abc import Sequence
 from .meld import Meld, MeldType, TileValueMeld
 from .shanten.calculate_shanten import calculate_shanten
 from .tile import (
+    ORPHANS_FLAGS,
     TileId,
     TileValue,
     TileValueFlags,
     get_tile_value,
     get_tile_values,
-    orphans,
     remove_tile_value,
+    tiles_to_flags,
 )
 
 
@@ -246,21 +247,14 @@ def _form_thirteen_orphans(tiles: list[TileId]) -> list[list[TileValueMeld]]:
     tile_values = get_tile_values(tiles)
     if len(tile_values) != 14:
         return []
-    tiles_list = list(tile_values)
-    try:
-        for tile in orphans:
-            tiles_list.remove(tile)
-        assert len(tiles_list) == 1
-        if tiles_list[0] in orphans:
-            return [
-                [
-                    TileValueMeld(
-                        meld_type=MeldType.THIRTEEN_ORPHANS,
-                        tiles=sorted(list(tile_values)),
-                    )
-                ]
-            ]
-        else:
-            return []
-    except ValueError:
+    if tiles_to_flags(tile_values) != ORPHANS_FLAGS:
         return []
+    tile_values.sort()
+    return [
+        [
+            TileValueMeld(
+                meld_type=MeldType.THIRTEEN_ORPHANS,
+                tiles=tile_values,
+            )
+        ]
+    ]

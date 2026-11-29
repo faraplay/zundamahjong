@@ -5,14 +5,15 @@ from ..mahjong.call import get_call_tiles, CallType
 from ..mahjong.info import AllGameInfo
 from ..mahjong.shanten.calculate_shanten import calculate_shanten
 from ..mahjong.tile import (
+    ORPHANS_FLAGS,
     TileId,
     TileValue,
     TileValueFlags,
     all_tiles,
+    flags_contains_tile,
     get_tile_value,
     get_tile_values,
     tile_id_is_flower,
-    orphans,
 )
 
 
@@ -76,7 +77,7 @@ def has_flowers(info: AllGameInfo) -> bool:
 
 def called_orphan(info: AllGameInfo) -> bool:
     return any(
-        get_tile_value(tile) in orphans
+        flags_contains_tile(ORPHANS_FLAGS, tile)
         for call in info.round_info.calls[info.player_index]
         for tile in get_call_tiles(call)
     )

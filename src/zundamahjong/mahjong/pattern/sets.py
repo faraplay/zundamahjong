@@ -1,3 +1,5 @@
+from ..tile import ONES_FLAGS
+
 from .pattern_calculator import PatternCalculator, register_pattern
 from .wait_pattern import WaitPattern
 
@@ -11,7 +13,7 @@ def all_triplets(self: PatternCalculator) -> int:
     """
     All four melds are triplets or quads.
     """
-    return int(len(self.triplet_tiles) == 4)
+    return int(self.triplet_tiles.bit_count() == 4)
 
 
 @register_pattern(
@@ -23,13 +25,7 @@ def triple_triplets(self: PatternCalculator) -> int:
     """
     The hand has three triplets or quads of the same number in different suits.
     """
-    return int(
-        any(
-            {tile, tile + 10, tile + 20} <= self.triplet_tiles
-            for tile in self.triplet_tiles
-            if tile < 10
-        )
-    )
+    return int(any((ONES_FLAGS >> i) & ~self.triplet_tiles == 0 for i in range(9)))
 
 
 @register_pattern(

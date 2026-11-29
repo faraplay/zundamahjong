@@ -1,7 +1,7 @@
 from ...mahjong.action import Action, ActionType
 from ...mahjong.tile import (
-    get_tile_value,
-    orphans,
+    ORPHANS_FLAGS,
+    flags_contains_tile,
 )
 from ..calculated_game_info import CalculatedGameInfo
 
@@ -16,6 +16,6 @@ def prefer_discarding_orphans(
             action.action_type == ActionType.DISCARD
             or action.action_type == ActionType.RIICHI
         )
-        and get_tile_value(action.tile) in orphans
+        and flags_contains_tile(ORPHANS_FLAGS, action.tile)
         else 0
     )
