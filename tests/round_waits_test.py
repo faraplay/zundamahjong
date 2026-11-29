@@ -20,35 +20,37 @@ from zundamahjong.mahjong.form_hand import is_winning
 from zundamahjong.mahjong.game_options import GameOptions
 from zundamahjong.mahjong.hand import Hand
 from zundamahjong.mahjong.round import Round
-from zundamahjong.mahjong.tile import N, all_tiles
+from zundamahjong.mahjong.tile import N, all_tiles, tiles_to_flags
 
 
 class TestRoundWaits:
     def test_waits_wrong_hand_size(self) -> None:
         round = Round(tiles=test_deck1)
-        assert round._hands[0].waits == set()
+        assert round._hands[0].waits == 0
 
     def test_waits(self) -> None:
         round = Round(tiles=test_deck2)
-        assert round._hands[2].waits == {13, 16}
+        assert round._hands[2].waits == tiles_to_flags([13, 16])
 
     def test_8_tile_wait(self) -> None:
         hand = Hand(
             0, Deck(tiles=test_deck1, max_back_draw=0, max_dora_count=0), DiscardPool()
         )
         hand._tiles = [20, 21, 22, 30, 40, 50, 60, 61, 70, 71, 72, 73, 80]
-        assert hand.waits == {1, 2, 3, 4, 5, 6, 8, 9}
+        assert hand.waits == tiles_to_flags([1, 2, 3, 4, 5, 6, 8, 9])
 
 
 class TestRoundActionsWaitsCheck:
     def check_waits(self, round: Round) -> None:
         for hand in round._hands:
-            assert hand.waits == {
-                tile_value
-                for tile_value in all_tiles
-                if hand.tile_values.count(tile_value) < 4
-                and is_winning(hand._tiles + [tile_value * N])
-            }
+            assert hand.waits == tiles_to_flags(
+                [
+                    tile_value
+                    for tile_value in all_tiles
+                    if hand.tile_values.count(tile_value) < 4
+                    and is_winning(hand._tiles + [tile_value * N])
+                ]
+            )
 
     def test_draw(self) -> None:
         round = Round(tiles=test_deck1)

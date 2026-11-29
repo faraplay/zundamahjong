@@ -1,10 +1,10 @@
 from zundamahjong.mahjong.form_hand import get_waits
-from zundamahjong.mahjong.tile import N, TileValue
+from zundamahjong.mahjong.tile import N, TileValue, flags_to_tiles
 
 
 class TestTenpai:
     def get_values_waits(self, values: list[TileValue]) -> frozenset[TileValue]:
-        return get_waits([value * N for value in values])
+        return frozenset(flags_to_tiles(get_waits([value * N for value in values])))
 
     def test_not_tenpai(self) -> None:
         assert (
@@ -13,7 +13,7 @@ class TestTenpai:
         )
 
     def test_four_of_a_kind(self) -> None:
-        assert self.get_values_waits([2, 2, 2, 2]) == set()
+        assert self.get_values_waits([2, 2, 2, 2]) == {2}
 
     def test_ryanmen(self) -> None:
         assert self.get_values_waits([4, 5, 31, 31]) == {3, 6}

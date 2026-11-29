@@ -5,8 +5,8 @@ from .shanten.calculate_shanten import calculate_shanten
 from .tile import (
     TileId,
     TileValue,
+    TileValueFlags,
     get_tile_value,
-    get_tile_value_buckets,
     get_tile_values,
     orphans,
     remove_tile_value,
@@ -24,27 +24,20 @@ def is_winning(tiles: list[TileId]) -> bool:
     return calculate_shanten(get_tile_values(tiles))[0] == -1
 
 
-def get_waits(tiles: list[TileId]) -> frozenset[TileValue]:
+def get_waits(tiles: list[TileId]) -> TileValueFlags:
     """
     Calculate all tiles that can be added to the hand to form a winning hand.
+    Treats waits that you already have 4 tiles of as a wait.
 
     :param tiles: A list of the :py:class:`TileId` s of the tiles in the hand.
-    :return: A frozenset containing all the tiles that can complete the hand.
+    :return: A bitflags collection containing all the tiles that can complete the hand.
     """
     if len(tiles) % 3 != 1:
-        return frozenset()
-    tile_value_counts = dict(
-        (tile_value, len(bucket))
-        for (tile_value, bucket) in get_tile_value_buckets(tiles).items()
-    )
+        return 0
     shanten, useful_tiles = calculate_shanten(get_tile_values(tiles))
     if shanten != 0:
-        return frozenset()
-    return frozenset(
-        tile_value
-        for tile_value in useful_tiles
-        if tile_value_counts.get(tile_value, 0) < 4
-    )
+        return 0
+    return useful_tiles
 
 
 def formed_hand_possibilities(tiles: list[TileId]) -> list[list[Meld]]:

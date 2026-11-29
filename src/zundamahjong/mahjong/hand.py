@@ -26,11 +26,14 @@ from .shanten.calculate_shanten import calculate_shanten
 from .tile import (
     TileId,
     TileValue,
+    TileValueFlags,
+    flags_contains_tile,
     get_tile_value,
     get_tile_value_buckets,
     get_tile_values,
     is_number,
     tile_id_is_flower,
+    tile_value_to_flag,
 )
 
 
@@ -52,7 +55,7 @@ class Hand:
         self._tiles: list[TileId] = []
         self._calls: list[Call] = []
         self._flowers: list[TileId] = []
-        self._waits: frozenset[TileValue] | None = None
+        self._waits: TileValueFlags | None = None
         self._riichi_discard_index: int | None = None
 
     @property
@@ -180,7 +183,7 @@ class Hand:
         return [
             HandTileAction(action_type=ActionType.RIICHI, tile=tile)
             for bucket in buckets.values()
-            if len(get_waits([tile for tile in self._tiles if tile != bucket[0]])) > 0
+            if get_waits([tile for tile in self._tiles if tile != bucket[0]]) != 0
             for tile in bucket
         ]
 
@@ -497,29 +500,28 @@ class Hand:
         return is_winning(self._tiles)
 
     @property
-    def waits(self) -> frozenset[TileValue]:
+    def waits(self) -> TileValueFlags:
         """
-        Return a frozenset of the :py:class:`TileValue` s that this hand
-        needs to form a winning shape.
+        Return a collection of bitflags representing whether each `TileValue`
+        is one of the hand's waits.
+        If all 4 tiles of a `TileValue` are in this hand, that `TileValue` will
+        be removed from the hand's waits.
 
-        This frozenset of the hand's waits is cached so that it is not
-        recalculated if the hand has not changed.
+        This is cached so that it is not recalculated if the hand has not changed.
         """
         if self._waits is None:
             self._waits = self._calculate_waits(self._tiles)
         return self._waits
 
-    def _calculate_waits(self, hand_tiles: list[TileId]) -> frozenset[TileValue]:
+    def _calculate_waits(self, hand_tiles: list[TileId]) -> TileValueFlags:
         if len(hand_tiles) % 3 != 1:
-            return frozenset()
-        all_tiles_buckets = get_tile_value_buckets(hand_tiles + self.call_tiles)
-        unusable_tile_values = {
-            tileValue
-            for (tileValue, tiles) in all_tiles_buckets.items()
-            if len(tiles) >= 4
-        }
+            return 0
         waits = get_waits(hand_tiles)
-        return waits - unusable_tile_values
+        all_tiles_buckets = get_tile_value_buckets(hand_tiles + self.call_tiles)
+        for tileValue, tiles in all_tiles_buckets.items():
+            if len(tiles) == 4:
+                waits &= ~tile_value_to_flag(tileValue)
+        return waits
 
     @property
     def is_temporary_furiten(self) -> bool:
@@ -529,14 +531,12 @@ class Hand:
         """
         for discard in reversed(self._discard_pool.discards):
             if discard.player == self._player_index:
-                if get_tile_value(discard.tile) in self.waits:
-                    return True
-                break
+                return flags_contains_tile(self.waits, discard.tile)
             if discard.is_new:
                 continue
             if discard.is_closed_kan:
                 continue
-            if get_tile_value(discard.tile) in self.waits:
+            if flags_contains_tile(self.waits, discard.tile):
                 return True
         return False
 
@@ -554,14 +554,12 @@ class Hand:
         )
         for back_index, discard in enumerate(reversed(self._discard_pool.discards)):
             if back_index == riichi_back_index:
-                if get_tile_value(discard.tile) in self.waits:
-                    return True
-                break
+                return flags_contains_tile(self.waits, discard.tile)
             if discard.is_new:
                 continue
             if discard.is_closed_kan:
                 continue
-            if get_tile_value(discard.tile) in self.waits:
+            if flags_contains_tile(self.waits, discard.tile):
                 return True
         return False
 
@@ -572,6 +570,6 @@ class Hand:
         """
         return any(
             discard.player == self._player_index
-            and get_tile_value(discard.tile) in self.waits
+            and flags_contains_tile(self.waits, discard.tile)
             for discard in reversed(self._discard_pool.discards)
         )

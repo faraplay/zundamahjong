@@ -25,7 +25,7 @@ from .exceptions import InvalidMoveException
 from .game_options import GameOptions
 from .hand import Hand
 from .scoring import Scorer
-from .tile import TileId, get_tile_value
+from .tile import TileId, flags_contains_tile
 from .win import Win
 
 
@@ -663,7 +663,7 @@ class Round:
         last_tile = self._discard_pool.last_discarded_tile
 
         waits = hand.waits
-        if last_tile is None or get_tile_value(last_tile) not in waits:
+        if last_tile is None or not flags_contains_tile(waits, last_tile):
             return None
 
         is_riichi, is_double_riichi, is_ippatsu = self._get_riichi_flags(player)
@@ -761,7 +761,7 @@ class Round:
         last_tile = self._discard_pool.last_discarded_tile
         if last_tile is None:
             return False
-        if get_tile_value(last_tile) not in self._hands[player].waits:
+        if not flags_contains_tile(self._hands[player].waits, last_tile):
             return False
         if self.is_furiten(player):
             return False

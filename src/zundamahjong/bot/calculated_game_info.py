@@ -7,6 +7,7 @@ from ..mahjong.shanten.calculate_shanten import calculate_shanten
 from ..mahjong.tile import (
     TileId,
     TileValue,
+    TileValueFlags,
     all_tiles,
     get_tile_value,
     get_tile_values,
@@ -25,10 +26,10 @@ class CalculatedGameInfo:
         self.called_orphan = called_orphan(info)
         self.yakuhai_values = yakuhai_values(info)
         self.cached_shantens: dict[
-            tuple[TileValue, ...], tuple[int, frozenset[TileValue]]
+            tuple[TileValue, ...], tuple[int, TileValueFlags]
         ] = {}
 
-    def get_shanten(self, tiles: Sequence[TileId]) -> tuple[int, frozenset[TileValue]]:
+    def get_shanten(self, tiles: Sequence[TileId]) -> tuple[int, TileValueFlags]:
         tile_values = tuple(sorted(get_tile_values(tiles)))
         result = self.cached_shantens.get(tile_values)
         if result is not None:

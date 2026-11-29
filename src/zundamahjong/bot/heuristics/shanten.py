@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
 from ...mahjong.action import Action, ActionType
-from ...mahjong.tile import TileId
+from ...mahjong.tile import TileId, flags_to_tiles
 
 from ..calculated_game_info import CalculatedGameInfo
 
@@ -51,7 +51,8 @@ def get_shanten_score(
 ) -> int:
     (shanten, useful_tiles) = calculated_info.get_shanten(hand)
     useful_tiles_count = sum(
-        calculated_info.unseen_frequencies[tile_value] for tile_value in useful_tiles
+        calculated_info.unseen_frequencies[tile_value]
+        for tile_value in flags_to_tiles(useful_tiles)
     )
     return -100 * shanten + useful_tiles_count
 

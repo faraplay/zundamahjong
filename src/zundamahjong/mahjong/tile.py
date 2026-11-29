@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 
 
 TileId = int
@@ -13,6 +13,14 @@ Represents the value of a mahjong tile.
 - 21-29 are souzu (bamboos)
 - 31-37 are jihai (winds and dragons, in the order ESWNWhGR)
 - 41-48 are flowers (seasons and flowers)
+"""
+
+MAX_TILE_VALUE = 37
+"The largest non-flower tile value."
+
+TileValueFlags = int
+"""
+Represents an on/off bitflag for each non-flower tile value.
 """
 
 N = 10
@@ -80,6 +88,42 @@ def tile_id_is_flower(tile: TileId) -> bool:
     return get_tile_value(tile) > 40
 
 
+def tile_value_to_flag(tile: TileValue) -> TileValueFlags:
+    return 1 << (MAX_TILE_VALUE - tile)
+
+
+def tiles_to_flags(tiles: Iterable[TileValue]) -> TileValueFlags:
+    flags = 0
+    for tile in tiles:
+        flags |= 1 << (MAX_TILE_VALUE - tile)
+    return flags
+
+
+def flags_to_tiles(flags: int) -> list[TileValue]:
+    result: list[TileValue] = []
+    tile_end_offset = MAX_TILE_VALUE
+    while flags != 0:
+        if (flags & 1) != 0:
+            result.append(tile_end_offset)
+        tile_end_offset -= 1
+        flags >>= 1
+    return result
+
+
+def flags_contains_tile_value(flags: TileValueFlags, tile: TileValue) -> bool:
+    """
+    Get the bitflag in `flags` at position `tile`.
+    """
+    return (flags & 1 << (MAX_TILE_VALUE - tile)) != 0
+
+
+def flags_contains_tile(flags: TileValueFlags, tile: TileId) -> bool:
+    """
+    Get the bitflag in `flags` at position `get_tile_value(tile)`.
+    """
+    return (flags & 1 << (MAX_TILE_VALUE - tile // N)) != 0
+
+
 all_tiles = frozenset(
     [1, 2, 3, 4, 5, 6, 7, 8, 9]
     + [11, 12, 13, 14, 15, 16, 17, 18, 19]
@@ -88,11 +132,11 @@ all_tiles = frozenset(
 )
 "A frozenset containing all non-flower tile values."
 
-tile_value_top = 38
-"One more than the largest possible non-flower tile value."
-
 orphans = frozenset({1, 9, 11, 19, 21, 29, 31, 32, 33, 34, 35, 36, 37})
 "A frozenset containing the values of all orphan tiles."
+
+ALL_TILES_FLAGS = tiles_to_flags(all_tiles)
+ORPHANS_FLAGS = tiles_to_flags(orphans)
 
 terminals = frozenset({1, 9, 11, 19, 21, 29})
 "A frozenset containing the values of all terminal tiles."
