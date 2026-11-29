@@ -6,7 +6,7 @@ from zundamahjong.mahjong.action import (
     OpenCallAction,
     SimpleAction,
 )
-from zundamahjong.bot.calculated_game_info import unseen_frequencies
+from zundamahjong.bot.calculated_game_info import seen_frequencies
 from zundamahjong.mahjong.call import CallType, OpenCall
 from zundamahjong.mahjong.game import Game
 
@@ -17,43 +17,13 @@ class TestBot:
         round = game.round
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=170))
         info = game.info(0)
-        freqs = unseen_frequencies(info)
-        assert freqs == {
-            1: 2,
-            2: 3,
-            3: 3,
-            4: 3,
-            5: 3,
-            6: 3,
-            7: 3,
-            8: 3,
-            9: 3,
-            11: 4,
-            12: 4,
-            13: 4,
-            14: 4,
-            15: 4,
-            16: 4,
-            17: 3,
-            18: 4,
-            19: 4,
-            21: 1,
-            22: 4,
-            23: 4,
-            24: 4,
-            25: 4,
-            26: 4,
-            27: 4,
-            28: 4,
-            29: 4,
-            31: 4,
-            32: 4,
-            33: 3,
-            34: 4,
-            35: 4,
-            36: 4,
-            37: 4,
-        }
+        freqs = seen_frequencies(info)
+        assert freqs == (
+            [0, 2, 1, 1, 1, 1, 1, 1, 1, 1]
+            + [0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+            + [0, 3, 0, 0, 0, 0, 0, 0, 0, 0]
+            + [0, 0, 0, 1, 0, 0, 0, 0]
+        )
 
     def test_unseen_freqs_call(self) -> None:
         game = Game(first_deck_tiles=test_deck1)
@@ -64,43 +34,13 @@ class TestBot:
             OpenCallAction(action_type=ActionType.CHII, other_tiles=(61, 71)),
         )
         info = game.info(0)
-        freqs = unseen_frequencies(info)
-        assert freqs == {
-            1: 2,
-            2: 3,
-            3: 3,
-            4: 3,
-            5: 3,
-            6: 2,
-            7: 2,
-            8: 3,
-            9: 3,
-            11: 4,
-            12: 4,
-            13: 4,
-            14: 4,
-            15: 4,
-            16: 4,
-            17: 3,
-            18: 4,
-            19: 4,
-            21: 1,
-            22: 4,
-            23: 4,
-            24: 4,
-            25: 4,
-            26: 4,
-            27: 4,
-            28: 4,
-            29: 4,
-            31: 4,
-            32: 4,
-            33: 3,
-            34: 4,
-            35: 4,
-            36: 4,
-            37: 4,
-        }
+        freqs = seen_frequencies(info)
+        assert freqs == (
+            [0, 2, 1, 1, 1, 1, 2, 2, 1, 1]
+            + [0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+            + [0, 3, 0, 0, 0, 0, 0, 0, 0, 0]
+            + [0, 0, 0, 1, 0, 0, 0, 0]
+        )
 
     def test_unseen_freqs_add_kan(self) -> None:
         game = Game(first_deck_tiles=test_deck1)
@@ -128,40 +68,10 @@ class TestBot:
             ),
         )
         info = game.info(0)
-        freqs = unseen_frequencies(info)
-        assert freqs == {
-            1: 2,
-            2: 3,
-            3: 3,
-            4: 3,
-            5: 3,
-            6: 3,
-            7: 3,
-            8: 3,
-            9: 0,
-            11: 4,
-            12: 4,
-            13: 4,
-            14: 4,
-            15: 4,
-            16: 4,
-            17: 3,
-            18: 4,
-            19: 4,
-            21: 0,
-            22: 4,
-            23: 4,
-            24: 4,
-            25: 4,
-            26: 4,
-            27: 4,
-            28: 4,
-            29: 4,
-            31: 4,
-            32: 3,
-            33: 3,
-            34: 4,
-            35: 4,
-            36: 4,
-            37: 4,
-        }
+        freqs = seen_frequencies(info)
+        assert freqs == (
+            [0, 2, 1, 1, 1, 1, 1, 1, 1, 4]
+            + [0, 0, 0, 0, 0, 0, 0, 1, 0, 0]
+            + [0, 4, 0, 0, 0, 0, 0, 0, 0, 0]
+            + [0, 0, 1, 1, 0, 0, 0, 0]
+        )

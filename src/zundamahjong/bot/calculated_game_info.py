@@ -5,11 +5,11 @@ from ..mahjong.call import get_call_tiles, CallType
 from ..mahjong.info import AllGameInfo
 from ..mahjong.shanten.calculate_shanten import calculate_shanten
 from ..mahjong.tile import (
+    MAX_TILE_VALUE,
     ORPHANS_FLAGS,
     TileId,
     TileValue,
     TileValueFlags,
-    all_tiles,
     flags_contains_tile,
     get_tile_value,
     get_tile_values,
@@ -21,7 +21,7 @@ from ..mahjong.tile import (
 class CalculatedGameInfo:
     def __init__(self, info: AllGameInfo) -> None:
         self.info = info
-        self.unseen_frequencies = unseen_frequencies(info)
+        self.seen_frequencies = seen_frequencies(info)
         self.is_closed_hand = is_closed(info)
         self.has_flowers = has_flowers(info)
         self.called_orphan = called_orphan(info)
@@ -40,26 +40,26 @@ class CalculatedGameInfo:
         return result
 
 
-def unseen_frequencies(info: AllGameInfo) -> dict[TileValue, int]:
-    freqs = {tile_value: 4 for tile_value in all_tiles}
+def seen_frequencies(info: AllGameInfo) -> list[int]:
+    freqs = [0] * (MAX_TILE_VALUE + 1)
 
     for tile in info.round_info.dora:
         if not tile_id_is_flower(tile):
-            freqs[get_tile_value(tile)] -= 1
+            freqs[get_tile_value(tile)] += 1
     for tile in info.player_info.hand:
         if not tile_id_is_flower(tile):
-            freqs[get_tile_value(tile)] -= 1
+            freqs[get_tile_value(tile)] += 1
     for player_calls in info.round_info.calls:
         for call in player_calls:
             for tile in get_call_tiles(call):
-                freqs[get_tile_value(tile)] -= 1
+                freqs[get_tile_value(tile)] += 1
     for discard in info.round_info.discards:
         if (
             not discard.is_called
             and not discard.is_added_kan
             and not discard.is_closed_kan
         ):
-            freqs[get_tile_value(discard.tile)] -= 1
+            freqs[get_tile_value(discard.tile)] += 1
 
     return freqs
 

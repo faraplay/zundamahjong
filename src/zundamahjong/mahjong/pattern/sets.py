@@ -1,4 +1,4 @@
-from ..tile import ONES_FLAGS
+from ..tile import NINES_FLAGS
 
 from .pattern_calculator import PatternCalculator, register_pattern
 from .wait_pattern import WaitPattern
@@ -25,7 +25,7 @@ def triple_triplets(self: PatternCalculator) -> int:
     """
     The hand has three triplets or quads of the same number in different suits.
     """
-    return int(any((ONES_FLAGS >> i) & ~self.triplet_tiles == 0 for i in range(9)))
+    return int(any((NINES_FLAGS << i) & ~self.triplet_tiles == 0 for i in range(9)))
 
 
 @register_pattern(

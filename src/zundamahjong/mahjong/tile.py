@@ -124,23 +124,15 @@ def flags_contains_tile(flags: TileValueFlags, tile: TileId) -> bool:
     return (flags & 1 << (MAX_TILE_VALUE - tile // N)) != 0
 
 
-all_tiles = frozenset(
-    [1, 2, 3, 4, 5, 6, 7, 8, 9]
-    + [11, 12, 13, 14, 15, 16, 17, 18, 19]
-    + [21, 22, 23, 24, 25, 26, 27, 28, 29]
-    + [31, 32, 33, 34, 35, 36, 37]
-)
-"A frozenset containing all non-flower tile values."
-
 orphans = [1, 9, 11, 19, 21, 29, 31, 32, 33, 34, 35, 36, 37]
 "A list of the values of all orphan tiles."
 
-ALL_TILES_FLAGS = tiles_to_flags(all_tiles)
-ORPHANS_FLAGS = tiles_to_flags(orphans)
-ONES_FLAGS = 0b100000000_0_100000000_0_100000000_0_0000000
-TERMINALS_FLAGS = 0b100000001_0_100000001_0_100000001_0_0000000
+NINES_FLAGS = 0b000000001_0_000000001_0_000000001_0_0000000
+TERMINALS_FLAGS = NINES_FLAGS | (NINES_FLAGS << 8)
 WINDS_FLAGS = 0b000000000_0_000000000_0_000000000_0_1111000
 DRAGONS_FLAGS = 0b000000000_0_000000000_0_000000000_0_0000111
+ORPHANS_FLAGS = TERMINALS_FLAGS | WINDS_FLAGS | DRAGONS_FLAGS
+ALL_TILES_FLAGS = ((NINES_FLAGS << 9) - NINES_FLAGS) | WINDS_FLAGS | DRAGONS_FLAGS
 GREEN_TILES_FLAGS = 0b000000000_0_000000000_0_011101010_0_0000010
 
 number_suits = [0, 10, 20]

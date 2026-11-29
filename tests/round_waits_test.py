@@ -20,7 +20,13 @@ from zundamahjong.mahjong.form_hand import is_winning
 from zundamahjong.mahjong.game_options import GameOptions
 from zundamahjong.mahjong.hand import Hand
 from zundamahjong.mahjong.round import Round
-from zundamahjong.mahjong.tile import N, all_tiles, tiles_to_flags
+from zundamahjong.mahjong.tile import (
+    ALL_TILES_FLAGS,
+    MAX_TILE_VALUE,
+    N,
+    flags_contains_tile_value,
+    tiles_to_flags,
+)
 
 
 class TestRoundWaits:
@@ -46,8 +52,9 @@ class TestRoundActionsWaitsCheck:
             assert hand.waits == tiles_to_flags(
                 [
                     tile_value
-                    for tile_value in all_tiles
-                    if hand.tile_values.count(tile_value) < 4
+                    for tile_value in range(MAX_TILE_VALUE + 1)
+                    if flags_contains_tile_value(ALL_TILES_FLAGS, tile_value)
+                    and hand.tile_values.count(tile_value) < 4
                     and is_winning(hand._tiles + [tile_value * N])
                 ]
             )
