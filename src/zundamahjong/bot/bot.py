@@ -1,4 +1,5 @@
 from ..mahjong.action import Action
+from ..mahjong.game_options import GameOptions
 from ..mahjong.info import AllGameInfo
 from .calculated_game_info import CalculatedGameInfo
 from .heuristics.action_type import (
@@ -25,7 +26,7 @@ HEURISTICS = [
 ]
 
 
-def calculate_bot_action(info: AllGameInfo) -> Action:
+def calculate_bot_action(options: GameOptions, info: AllGameInfo) -> Action:
     """
     Given info on the bot's view of the game state,
     returns the action the bot chooses.
@@ -36,7 +37,7 @@ def calculate_bot_action(info: AllGameInfo) -> Action:
     if len(info.player_info.actions) == 1:
         return info.player_info.actions[0]
 
-    calculated_info = CalculatedGameInfo(info)
+    calculated_info = CalculatedGameInfo(options, info)
 
     return max(
         info.player_info.actions,

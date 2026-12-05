@@ -36,6 +36,7 @@ class GameController:
 
     def __init__(self, players: list[Player], options: GameOptions) -> None:
         self._players = sample(players, len(players))
+        self._options = options
         self._game = Game(options=options)
         self._lock = Lock()
         with self._lock:
@@ -143,7 +144,7 @@ class GameController:
                 continue
 
             # calculate bot action, this could take a while
-            action = calculate_bot_action(info)
+            action = calculate_bot_action(self._options, info)
 
             history_updates = self.submit_action(
                 player, action, history_index, is_user=False

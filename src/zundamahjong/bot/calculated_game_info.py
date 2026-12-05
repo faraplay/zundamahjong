@@ -2,6 +2,7 @@ from collections.abc import Sequence
 from typing import final
 
 from ..mahjong.call import get_call_tiles, CallType
+from ..mahjong.game_options import GameOptions
 from ..mahjong.info import AllGameInfo
 from ..mahjong.shanten.calculate_shanten import (
     calculate_shanten,
@@ -30,7 +31,8 @@ from ..mahjong.tile import (
 
 @final
 class CalculatedGameInfo:
-    def __init__(self, info: AllGameInfo) -> None:
+    def __init__(self, options: GameOptions, info: AllGameInfo) -> None:
+        self.options = options
         self.info = info
         self.seen_frequencies = seen_frequencies(info)
         self.is_closed_hand = is_closed(info)
