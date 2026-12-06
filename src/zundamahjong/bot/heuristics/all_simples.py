@@ -7,17 +7,17 @@ from ...mahjong.tile import (
 from ..calculated_game_info import CalculatedGameInfo
 
 
-def prefer_discarding_orphans(
+def discourage_discarding_simples(
     action: Action, calculated_info: CalculatedGameInfo
 ) -> int:
     return (
-        30
+        -30
         if not calculated_info.called_orphan
         and (
             action.action_type == ActionType.DISCARD
             or action.action_type == ActionType.RIICHI
         )
         and not tile_id_is_flower(action.tile)
-        and flags_contains_tile(ORPHANS_FLAGS, action.tile)
+        and not flags_contains_tile(ORPHANS_FLAGS, action.tile)
         else 0
     )

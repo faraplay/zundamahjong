@@ -11,16 +11,19 @@ from ..calculated_game_info import CalculatedGameInfo
 
 
 def defend(action: Action, calculated_info: CalculatedGameInfo) -> int:
-    if not (
+    if (
         action.action_type == ActionType.DISCARD
         or action.action_type == ActionType.RIICHI
+        or action.action_type == ActionType.ADD_KAN
     ):
+        tile = action.tile
+    elif action.action_type == ActionType.CLOSED_KAN:
+        tile = action.tiles[0]
+    else:
         return 0
     return sum(
         calculated_info.progress_estimates[player]
-        * defence_score_against_player(
-            get_tile_value(action.tile), player, calculated_info
-        )
+        * defence_score_against_player(get_tile_value(tile), player, calculated_info)
         for player in range(calculated_info.info.player_count)
     )
 
