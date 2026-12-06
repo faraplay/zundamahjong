@@ -10,6 +10,7 @@ from .heuristics.action_type import (
 )
 from .heuristics.all_simples import discourage_discarding_simples
 from .heuristics.defend import defend
+from .heuristics.large_score import prefer_large_score
 from .heuristics.shanten import prefer_low_shanten_high_ukeire
 from .heuristics.yakuhai import call_yakuhai
 
@@ -23,6 +24,7 @@ HEURISTICS = [
     call_yakuhai,
     discourage_discarding_simples,
     defend,
+    prefer_large_score,
 ]
 
 

@@ -21,7 +21,7 @@ def prefer_riichi(action: Action, calculated_info: CalculatedGameInfo) -> int:
 
 def prefer_closed_hand(action: Action, calculated_info: CalculatedGameInfo) -> int:
     return (
-        -100
+        -200
         if calculated_info.is_closed_hand
         and (
             action.action_type == ActionType.CHII
