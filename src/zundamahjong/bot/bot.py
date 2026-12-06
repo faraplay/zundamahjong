@@ -5,7 +5,7 @@ from .calculated_game_info import CalculatedGameInfo
 from .heuristics.action_type import (
     win_if_possible,
     flower_if_possible,
-    prefer_riichi,
+    discourage_riichi,
     prefer_closed_hand,
 )
 from .heuristics.all_simples import discourage_discarding_simples
@@ -20,7 +20,7 @@ HEURISTICS = [
     flower_if_possible,
     prefer_low_shanten_high_ukeire,
     prefer_closed_hand,
-    prefer_riichi,
+    discourage_riichi,
     call_yakuhai,
     discourage_discarding_simples,
     defend,

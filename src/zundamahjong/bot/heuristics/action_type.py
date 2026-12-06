@@ -15,8 +15,8 @@ def flower_if_possible(action: Action, calculated_info: CalculatedGameInfo) -> i
     return 100000 if action.action_type == ActionType.FLOWER else 0
 
 
-def prefer_riichi(action: Action, calculated_info: CalculatedGameInfo) -> int:
-    return 10 if action.action_type == ActionType.RIICHI else 0
+def discourage_riichi(action: Action, calculated_info: CalculatedGameInfo) -> int:
+    return -1 if action.action_type == ActionType.RIICHI else 0
 
 
 def prefer_closed_hand(action: Action, calculated_info: CalculatedGameInfo) -> int:
