@@ -36,7 +36,6 @@ import { VoiceCollection } from "../../audio_collection/audio_collection";
 import { CutinCollection } from "../cutin/cutin";
 import { OptionsBar } from "../options_bar/options_bar";
 import { OptionsContext } from "../../options_context/options_context";
-import { TileHighlightContext } from "../tile_highlight_context/tile_highlight_context";
 import {
   HighlightedTilesContext,
   getDoraValues,
@@ -156,10 +155,6 @@ export function GameScreen({
     hoverTile &&
     info.player_info.discard_shanten_info[hoverTile];
 
-  const tileHighlight = {
-    hoverTileValue: hoverTile ? getTileValue(hoverTile) : 0,
-  };
-
   const max_dora_count = Math.max(
     Math.min(
       options.game_options.max_dora_count,
@@ -171,9 +166,10 @@ export function GameScreen({
 
   const highlightedTiles = {
     dora: getDoraValues(info.round_info.dora, info.player_count == 3),
-    drawn_tile_discards: info.round_info.discards
+    drawnTileDiscards: info.round_info.discards
       .filter((discard) => discard.is_drawn_tile)
       .map((discard) => discard.tile),
+    hoverTileValue: hoverTile ? getTileValue(hoverTile) : 0,
   };
 
   console.log(highlightedTiles);
@@ -181,60 +177,58 @@ export function GameScreen({
   return (
     <EmitAction.Provider value={emit_action}>
       <HighlightedTilesContext value={highlightedTiles}>
-        <TileHighlightContext value={tileHighlight}>
-          <div
-            class={`screen game_screen me_player_${info.player_index} status_${info.round_info.status} show_tile_names_${options.client_options.show_tile_numbers ? "true" : "false"}`}
-          >
-            {voiceCollections}
-            <CutinCollection
-              historyUpdates={historyUpdates}
-              avatarIds={avatarIds}
-            />
-            <PlayerIcons players={players} playerAvatarIds={playerAvatarIds} />
-            <Hand
-              handActionType={handActionType}
-              tiles={info.player_info.hand}
-              didDrawTile={didDrawTile(info)}
+        <div
+          class={`screen game_screen me_player_${info.player_index} status_${info.round_info.status} show_tile_names_${options.client_options.show_tile_numbers ? "true" : "false"}`}
+        >
+          {voiceCollections}
+          <CutinCollection
+            historyUpdates={historyUpdates}
+            avatarIds={avatarIds}
+          />
+          <PlayerIcons players={players} playerAvatarIds={playerAvatarIds} />
+          <Hand
+            handActionType={handActionType}
+            tiles={info.player_info.hand}
+            didDrawTile={didDrawTile(info)}
+            actions={info.player_info.actions}
+            actionSubmitted={actionSubmitted}
+            isFuriten={info.player_info.is_furiten}
+            setHoverTile={setHoverTile}
+          />
+          <DoraDisplay
+            dora={info.round_info.dora}
+            max_dora_count={max_dora_count}
+          />
+          {actionSubmitted ? (
+            <></>
+          ) : (
+            <ActionMenu
               actions={info.player_info.actions}
-              actionSubmitted={actionSubmitted}
-              isFuriten={info.player_info.is_furiten}
-              setHoverTile={setHoverTile}
+              handActionType={handActionType}
+              setHandActionType={setHandActionType}
             />
-            <DoraDisplay
-              dora={info.round_info.dora}
-              max_dora_count={max_dora_count}
+          )}
+          {info.player_info.shanten_info ? (
+            <ShantenDisplayButton
+              shantenInfo={info.player_info.shanten_info}
+              remainingTileCounts={info.player_info.remaining_tile_counts}
             />
-            {actionSubmitted ? (
-              <></>
-            ) : (
-              <ActionMenu
-                actions={info.player_info.actions}
-                handActionType={handActionType}
-                setHandActionType={setHandActionType}
-              />
-            )}
-            {info.player_info.shanten_info ? (
-              <ShantenDisplayButton
-                shantenInfo={info.player_info.shanten_info}
-                remainingTileCounts={info.player_info.remaining_tile_counts}
-              />
-            ) : (
-              <></>
-            )}
-            {discard_shanten_info ? (
-              <ShantenDisplay
-                shantenInfo={discard_shanten_info}
-                remainingTileCounts={info.player_info.remaining_tile_counts}
-                visible
-              />
-            ) : (
-              <></>
-            )}
-            <Table info={info} />
-            {winOverlay}
-            <OptionsBar />
-          </div>
-        </TileHighlightContext>
+          ) : (
+            <></>
+          )}
+          {discard_shanten_info ? (
+            <ShantenDisplay
+              shantenInfo={discard_shanten_info}
+              remainingTileCounts={info.player_info.remaining_tile_counts}
+              visible
+            />
+          ) : (
+            <></>
+          )}
+          <Table info={info} />
+          {winOverlay}
+          <OptionsBar />
+        </div>
       </HighlightedTilesContext>
     </EmitAction.Provider>
   );

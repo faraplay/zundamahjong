@@ -1,6 +1,5 @@
 import { useContext } from "preact/hooks";
 import { getTileValue, type TileId } from "../../../types/tile";
-import { TileHighlightContext } from "../tile_highlight_context/tile_highlight_context";
 import {
   HighlightedTilesContext,
   isDora,
@@ -25,8 +24,9 @@ export function Tile3D({
   is_closed_kan?: boolean;
   isFirstRiichi?: boolean;
 }) {
-  const tileHighlight = useContext(TileHighlightContext);
-  const {dora, drawn_tile_discards} = useContext(HighlightedTilesContext);
+  const { dora, drawnTileDiscards, hoverTileValue } = useContext(
+    HighlightedTilesContext,
+  );
   return (
     <div
       class={`tile_3d tile_id_${tile} ${is_new ? "is_new " : ""}${
@@ -34,11 +34,11 @@ export function Tile3D({
       }${is_added_kan ? "is_added_kan " : ""}${
         is_closed_kan ? "is_closed_kan " : ""
       }${isFirstRiichi ? "is_first_riichi " : ""}${
-        tile && getTileValue(tile) == tileHighlight.hoverTileValue
+        tile && getTileValue(tile) == hoverTileValue
           ? "is_hover_highlight "
           : ""
       }${isDora(tile, dora) ? "is_dora " : ""}${
-        drawn_tile_discards.includes(tile) ? "is_drawn_tile_discard " : ""
+        drawnTileDiscards.includes(tile) ? "is_drawn_tile_discard " : ""
       }`}
     >
       <div class={`tile_3d_extra_transform`}>

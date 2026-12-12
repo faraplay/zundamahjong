@@ -3,12 +3,14 @@ import { getTileValue, type TileValue, type TileId } from "../../../types/tile";
 
 type HighlightedTiles = {
   dora: TileValue[];
-  drawn_tile_discards: TileId[];
+  drawnTileDiscards: TileId[];
+  hoverTileValue: TileValue;
 };
 
 export const HighlightedTilesContext = createContext<HighlightedTiles>({
   dora: [],
-  drawn_tile_discards: [],
+  drawnTileDiscards: [],
+  hoverTileValue: 0,
 });
 
 function getDoraValue(tile: TileId, is_3player: boolean): TileValue {

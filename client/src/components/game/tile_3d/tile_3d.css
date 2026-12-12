@@ -47,7 +47,11 @@
   }
 
   &.is_dora.is_drawn_tile_discard {
-    --tile-front-color: color-mix(in oklab, rgb(150, 197, 255) 30%, rgb(255, 255, 120));
+    --tile-front-color: color-mix(
+      in oklab,
+      rgb(150, 197, 255) 30%,
+      rgb(255, 255, 120)
+    );
   }
 
   &.is_hover_highlight {
