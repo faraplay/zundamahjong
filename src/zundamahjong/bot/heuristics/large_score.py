@@ -1,4 +1,5 @@
 from collections.abc import Sequence
+from typing import Literal
 
 from ...mahjong.action import Action, ActionType
 from ...mahjong.call import (
@@ -52,7 +53,7 @@ def prefer_large_score(action: Action, calculated_info: CalculatedGameInfo) -> i
         return get_total_score(hand, calls, False, calculated_info)
     if action.action_type == ActionType.CHII or action.action_type == ActionType.PON:
         new_hand = [t for t in hand if t not in action.other_tiles]
-        call_type = (
+        call_type: Literal[CallType.CHI, CallType.PON] = (
             CallType.CHI if action.action_type == ActionType.CHII else CallType.PON
         )
         calls.append(
