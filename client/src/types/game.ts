@@ -7,6 +7,7 @@ import type { PatternData } from "./pattern.ts";
 export type Discard = {
   player: number;
   tile: TileId;
+  is_drawn_tile: boolean;
   is_new: boolean;
   is_called: boolean;
   is_added_kan: boolean;

@@ -18,6 +18,8 @@ class Discard(BaseModel):
     "The index of the player who discarded the tile."
     tile: TileId
     "The :py:class:`TileId` of the discarded tile."
+    is_drawn_tile: bool
+    "Whether the tile was drawn that turn."
     is_new: bool
     "Whether the tile has just been discarded."
     is_called: bool
@@ -56,6 +58,7 @@ class DiscardPool:
         self,
         player: int,
         tile: TileId,
+        is_drawn_tile: bool,
         *,
         is_added_kan: bool = False,
         is_closed_kan: bool = False,
@@ -73,6 +76,7 @@ class DiscardPool:
             Discard(
                 player=player,
                 tile=tile,
+                is_drawn_tile=is_drawn_tile,
                 is_new=True,
                 is_called=False,
                 is_added_kan=is_added_kan,

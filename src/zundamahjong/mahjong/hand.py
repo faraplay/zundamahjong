@@ -132,6 +132,14 @@ class Hand:
         "Draw a tile from the back of the deck and add it to the hand."
         self._tiles.append(self._deck.popleft())
 
+    @property
+    def _drawn_tile(self) -> TileId:
+        """
+        The tile that was just drawn.
+        This is only accurate if the hand has not made any plays since the last draw.
+        """
+        return self._tiles[-1]
+
     def get_discards(self) -> list[Action]:
         """
         Return a list of :py:class:`Action` s of the hand's legal discard actions.
@@ -141,7 +149,7 @@ class Hand:
         """
         if self.is_riichi:
             return [
-                HandTileAction(action_type=ActionType.DISCARD, tile=self._tiles[-1])
+                HandTileAction(action_type=ActionType.DISCARD, tile=self._drawn_tile)
             ]
         return [
             HandTileAction(action_type=ActionType.DISCARD, tile=tile)
@@ -154,8 +162,9 @@ class Hand:
 
         :param tile: The :py:class:`TileId` of the tile to discard.
         """
+        drawn_tile = self._drawn_tile
         self._tiles.remove(tile)
-        self._discard_pool.append(self._player_index, tile)
+        self._discard_pool.append(self._player_index, tile, tile == drawn_tile)
         self.sort()
         self._waits = None
 
@@ -190,9 +199,10 @@ class Hand:
 
         :param tile: The :py:class:`TileId` of the tile to discard.
         """
+        drawn_tile = self._drawn_tile
         self._tiles.remove(tile)
         self._riichi_discard_index = len(self._discard_pool.discards)
-        self._discard_pool.append(self._player_index, tile)
+        self._discard_pool.append(self._player_index, tile, tile == drawn_tile)
         self.sort()
         self._waits = None
 
@@ -409,6 +419,7 @@ class Hand:
                      pon :py:class:`OpenCall`.
         :param pon_call: The existing pon :py:class:`OpenCall`.
         """
+        drawn_tile = self._drawn_tile
         self._tiles.remove(tile)
         call_index = self._calls.index(pon_call)
         self._calls[call_index] = AddKanCall(
@@ -417,7 +428,9 @@ class Hand:
             added_tile=tile,
             other_tiles=pon_call.other_tiles,
         )
-        self._discard_pool.append(self._player_index, tile, is_added_kan=True)
+        self._discard_pool.append(
+            self._player_index, tile, tile == drawn_tile, is_added_kan=True
+        )
         self.sort()
         self._draw_from_back()
         self._waits = None
@@ -428,7 +441,7 @@ class Hand:
         """
         tile_value_buckets = get_tile_value_buckets(self._tiles)
         if self.is_riichi:
-            last_tile_value = get_tile_value(self._tiles[-1])
+            last_tile_value = get_tile_value(self._drawn_tile)
             bucket = tile_value_buckets[last_tile_value]
             if len(bucket) >= 4:
                 kan_tiles = (bucket[0], bucket[1], bucket[2], bucket[3])
@@ -457,12 +470,15 @@ class Hand:
         :param tiles: A tuple of the :py:class:`TileId` s of the four tiles
                       used to make the closed kan.
         """
+        drawn_tile = self._drawn_tile
         self._tiles.remove(tiles[0])
         self._tiles.remove(tiles[1])
         self._tiles.remove(tiles[2])
         self._tiles.remove(tiles[3])
         self._calls.append(ClosedKanCall(tiles=tiles))
-        self._discard_pool.append(self._player_index, tiles[0], is_closed_kan=True)
+        self._discard_pool.append(
+            self._player_index, tiles[0], drawn_tile in tiles, is_closed_kan=True
+        )
         self.sort()
         self._draw_from_back()
         self._waits = None

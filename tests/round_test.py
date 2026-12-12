@@ -26,6 +26,7 @@ from zundamahjong.mahjong.call import (
     OpenCall,
     OpenKanCall,
 )
+from zundamahjong.mahjong.discard_pool import Discard
 from zundamahjong.mahjong.game_options import GameOptions
 from zundamahjong.mahjong.round import Round, RoundStatus
 
@@ -176,6 +177,32 @@ class TestRound:
         round = Round(tiles=test_deck1)
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=170))
         assert round.discard_tiles == [170]
+
+    def test_discard_is_drawn_tile(self) -> None:
+        round = Round(tiles=test_deck1)
+        round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=170))
+        round.do_action(1, SimpleAction(action_type=ActionType.DRAW))
+        round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=13))
+        assert list(round.discards) == [
+            Discard(
+                player=0,
+                tile=170,
+                is_drawn_tile=False,
+                is_new=False,
+                is_called=False,
+                is_added_kan=False,
+                is_closed_kan=False,
+            ),
+            Discard(
+                player=1,
+                tile=13,
+                is_drawn_tile=True,
+                is_new=True,
+                is_called=False,
+                is_added_kan=False,
+                is_closed_kan=False,
+            ),
+        ]
 
     def test_discard_hand(self) -> None:
         round = Round(tiles=test_deck1)
