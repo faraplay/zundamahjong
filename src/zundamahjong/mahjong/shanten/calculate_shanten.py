@@ -1,50 +1,52 @@
-from collections.abc import Iterable
+from collections.abc import Sequence
 
-from ..tile import TileValue, all_tiles, orphans, tile_value_top
+from ..tile import (
+    ALL_TILES_FLAGS,
+    ORPHANS_FLAGS,
+    TileValue,
+    TileValueFlags,
+    orphans,
+    MAX_TILE_VALUE,
+)
 
 from .suit_shanten_table import SUIT_SHANTEN_TABLE
 
 
-def honours_shanten_data(tile_freqs: list[int]) -> list[list[int]]:
-    # Expects values from 1 to 7 (need to subtract 30)
+def honours_shanten_data(tile_freqs: list[int]) -> list[tuple[int, TileValueFlags]]:
+    # Flags here are compatible with TileValueFlags
     data = [
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
-        [0, 0b0000_000],
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
+        (0, 0b0000_000),
     ]
 
     # remove triplets, keeping track of how many you remove
+    # do not edit tile_freqs - use mod 3 to get the number of tiles left
     triplet_count = 0
-    current_tile = 0
-    while current_tile < 7:
-        if tile_freqs[current_tile] >= 3:
-            triplet_count += 1
-            tile_freqs[current_tile] -= 3
-        else:
-            current_tile += 1
+    for current_tile in range(7):
+        tile_triplet_count = tile_freqs[current_tile] // 3
+        triplet_count += tile_triplet_count
 
     # get masks for the tiles with frequencies 1 and 2
     tile1_count = 0
     useful_tiles1 = 0b0000_000
     tile2_count = 0
     useful_tiles2 = 0b0000_000
-    current_tile = 0
-    while current_tile < 7:
-        freq = tile_freqs[current_tile]
+    for current_tile in range(7):
+        freq = tile_freqs[current_tile] % 3
         if freq == 2:
             tile2_count += 1
             useful_tiles2 |= 0b1000_000 >> current_tile
         elif freq == 1:
             tile1_count += 1
             useful_tiles1 |= 0b1000_000 >> current_tile
-        current_tile += 1
 
     meld_count = 0
     used_tile_count = 0
@@ -52,18 +54,18 @@ def honours_shanten_data(tile_freqs: list[int]) -> list[list[int]]:
     # first we use complete triplets for our melds
     while meld_count < triplet_count:
         # there are still triplets left over so we can fill a pair
-        data[meld_count * 2 + 1] = [used_tile_count + 2, useful_tiles]
+        data[meld_count * 2 + 1] = (used_tile_count + 2, useful_tiles)
         if meld_count >= 4:
             return data
         # use a triplet to fill a meld
         meld_count += 1
         used_tile_count += 3
-        data[meld_count * 2] = [used_tile_count, useful_tiles]
+        data[meld_count * 2] = (used_tile_count, useful_tiles)
 
     # next we use pairs for our melds
     while meld_count < triplet_count + tile2_count:
         # there are still pairs left over so we can fill a pair
-        data[meld_count * 2 + 1] = [used_tile_count + 2, useful_tiles]
+        data[meld_count * 2 + 1] = (used_tile_count + 2, useful_tiles)
         if meld_count >= 4:
             return data
         # use a pair to fill a meld
@@ -71,44 +73,48 @@ def honours_shanten_data(tile_freqs: list[int]) -> list[list[int]]:
         useful_tiles = useful_tiles2
         meld_count += 1
         used_tile_count += 2
-        data[meld_count * 2] = [used_tile_count, useful_tiles]
+        data[meld_count * 2] = (used_tile_count, useful_tiles)
 
     # next we use singles for our melds
     # we will have an incomplete meld using a single so any tile with
     # freq 1 or 2 is useful
     useful_tiles |= useful_tiles1
     while meld_count < triplet_count + tile2_count + tile1_count:
-        data[meld_count * 2 + 1] = [used_tile_count + 1, useful_tiles]
+        data[meld_count * 2 + 1] = (used_tile_count + 1, useful_tiles)
         if meld_count >= 4:
             return data
         # use a single to fill a meld
         meld_count += 1
         used_tile_count += 1
-        data[meld_count * 2] = [used_tile_count, useful_tiles]
+        data[meld_count * 2] = (used_tile_count, useful_tiles)
 
     # we have no tiles left to fill melds
     # so any tile is useful
     useful_tiles = 0b1111_111
     while True:
-        data[meld_count * 2 + 1] = [used_tile_count, useful_tiles]
+        data[meld_count * 2 + 1] = (used_tile_count, useful_tiles)
         if meld_count >= 4:
             return data
         # add an empty meld
         meld_count += 1
-        data[meld_count * 2] = [used_tile_count, useful_tiles]
+        data[meld_count * 2] = (used_tile_count, useful_tiles)
 
 
 def suit_shanten_data(
+    suit: int,
     tile_freqs: list[int],
     table: dict[tuple[int, ...], list[int]] | None = SUIT_SHANTEN_TABLE,
-) -> list[list[int]]:
+) -> list[tuple[int, TileValueFlags]]:
     # Given a list of tiles of a suit
     # return the number of tiles used in creating i melds and j pairs (0<=i<=4, 0<=j<=1)
     # and determine which tiles get you 1 closer
     data = _suit_shanten_data_inner(
         tile_freqs, max_meld_count=4, first_tile=0, table=table
     )
-    return [[datum >> 9, datum & 0b111_111_111] for datum in data]
+    return [
+        (datum >> 9, (datum & 0b111_111_111) << (MAX_TILE_VALUE - (10 * suit + 9)))
+        for datum in data
+    ]
 
 
 def _get_pair_datum(tile_freqs: list[int]) -> int:
@@ -273,30 +279,6 @@ def _suit_shanten_data_inner(
     return data
 
 
-MAX_TILE_VALUE = 40
-
-
-def _tiles_to_flags(tiles: Iterable[TileValue]) -> int:
-    flags = 0
-    for tile in tiles:
-        flags |= 1 << (MAX_TILE_VALUE - tile)
-    return flags
-
-
-def _flags_to_tiles(flags: int) -> frozenset[TileValue]:
-    result: list[TileValue] = []
-    tile_end_offset = MAX_TILE_VALUE
-    while flags != 0:
-        if (flags % 2) != 0:
-            result.append(tile_end_offset)
-        tile_end_offset -= 1
-        flags //= 2
-    return frozenset(result)
-
-
-ALL_TILES_FLAGS = _tiles_to_flags(all_tiles)
-ORPHANS_FLAGS = _tiles_to_flags(orphans)
-
 COMBINE_DATA_INDICES = [
     [
         (k1, k2)
@@ -308,69 +290,72 @@ COMBINE_DATA_INDICES = [
 ]
 
 
-def standard_shanten(tile_freqs: list[int], meld_count: int) -> tuple[int, int]:
-    suit0_data = [
-        (datum[0], datum[1] << (MAX_TILE_VALUE - 9))
-        for datum in suit_shanten_data(tile_freqs[1:10])
-    ]
-    suit1_data = [
-        (datum[0], datum[1] << (MAX_TILE_VALUE - 19))
-        for datum in suit_shanten_data(tile_freqs[11:20])
-    ]
-    suit2_data = [
-        (datum[0], datum[1] << (MAX_TILE_VALUE - 29))
-        for datum in suit_shanten_data(tile_freqs[21:30])
-    ]
-    honours_data = [
-        (datum[0], datum[1] << (MAX_TILE_VALUE - 37))
-        for datum in honours_shanten_data(tile_freqs[31:38])
-    ]
+def combine_data(
+    data1: list[tuple[int, TileValueFlags]],
+    data2: list[tuple[int, TileValueFlags]],
+    meld_count: int,
+) -> list[tuple[int, TileValueFlags]]:
+    data: list[tuple[int, TileValueFlags]] = [(0, 0)] * 10
+    for k1, k2 in COMBINE_DATA_INDICES[meld_count]:
+        datum1 = data1[k1]
+        datum2 = data2[k2]
+        used_tile_count = datum1[0] + datum2[0]
+        useful_tiles_set = datum1[1] | datum2[1]
+        existing_datum = data[k1 + k2]
+        if used_tile_count > existing_datum[0]:
+            data[k1 + k2] = (used_tile_count, useful_tiles_set)
+        elif used_tile_count == existing_datum[0]:
+            data[k1 + k2] = (
+                used_tile_count,
+                existing_datum[1] | useful_tiles_set,
+            )
+    return data
 
-    def combine_data(
-        data1: list[tuple[int, int]],
-        data2: list[tuple[int, int]],
-    ) -> list[tuple[int, int]]:
-        data: list[tuple[int, int]] = [(0, 0)] * 10
-        for k1, k2 in COMBINE_DATA_INDICES[meld_count]:
-            datum1 = data1[k1]
-            datum2 = data2[k2]
-            used_tile_count = datum1[0] + datum2[0]
-            useful_tiles_set = datum1[1] | datum2[1]
-            existing_datum = data[k1 + k2]
-            if used_tile_count > existing_datum[0]:
-                data[k1 + k2] = (used_tile_count, useful_tiles_set)
-            elif used_tile_count == existing_datum[0]:
-                data[k1 + k2] = (
-                    used_tile_count,
-                    existing_datum[1] | useful_tiles_set,
-                )
-        return data
 
-    def combine_data_get_datum(
-        data1: list[tuple[int, int]],
-        data2: list[tuple[int, int]],
-    ) -> tuple[int, int]:
-        data: tuple[int, int] = (0, 0)
-        for k1 in range(2 * meld_count + 2):
-            datum1 = data1[k1]
-            datum2 = data2[2 * meld_count + 1 - k1]
-            used_tile_count = datum1[0] + datum2[0]
-            useful_tiles_set = datum1[1] | datum2[1]
-            if used_tile_count > data[0]:
-                data = (used_tile_count, useful_tiles_set)
-            elif used_tile_count == data[0]:
-                data = (
-                    used_tile_count,
-                    data[1] | useful_tiles_set,
-                )
-        return data
+def combine_data_get_datum(
+    data1: list[tuple[int, TileValueFlags]],
+    data2: list[tuple[int, TileValueFlags]],
+    meld_count: int,
+) -> tuple[int, TileValueFlags]:
+    data: tuple[int, TileValueFlags] = (0, 0)
+    for k1 in range(2 * meld_count + 2):
+        datum1 = data1[k1]
+        datum2 = data2[2 * meld_count + 1 - k1]
+        used_tile_count = datum1[0] + datum2[0]
+        useful_tiles_set = datum1[1] | datum2[1]
+        if used_tile_count > data[0]:
+            data = (used_tile_count, useful_tiles_set)
+        elif used_tile_count == data[0]:
+            data = (
+                used_tile_count,
+                data[1] | useful_tiles_set,
+            )
+    return data
+
+
+def tile_freqs_by_suit(
+    tile_freqs: list[int],
+) -> tuple[list[int], list[int], list[int], list[int]]:
+    return tile_freqs[1:10], tile_freqs[11:20], tile_freqs[21:30], tile_freqs[31:38]
+
+
+def standard_shanten(
+    tile_freqs: list[int], meld_count: int
+) -> tuple[int, TileValueFlags]:
+    suit_freqs = tile_freqs_by_suit(tile_freqs)
+    suit0_data = suit_shanten_data(0, suit_freqs[0])
+    suit1_data = suit_shanten_data(1, suit_freqs[1])
+    suit2_data = suit_shanten_data(2, suit_freqs[2])
+    honours_data = honours_shanten_data(suit_freqs[3])
 
     return combine_data_get_datum(
-        combine_data(suit0_data, suit1_data), combine_data(suit2_data, honours_data)
+        combine_data(suit0_data, suit1_data, meld_count),
+        combine_data(suit2_data, honours_data, meld_count),
+        meld_count,
     )
 
 
-def seven_pairs_shanten(tile_freqs: list[int]) -> tuple[int, int]:
+def seven_pairs_shanten(tile_freqs: list[int]) -> tuple[int, TileValueFlags]:
     tiles2_flags = 0
     tiles2_count = 0
     tiles1_flags = 0
@@ -392,7 +377,7 @@ def seven_pairs_shanten(tile_freqs: list[int]) -> tuple[int, int]:
     return (tiles2_count * 2 + tiles1_count, ALL_TILES_FLAGS & ~tiles2_flags)
 
 
-def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, int]:
+def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, TileValueFlags]:
     orphans_flags = 0
     orphan_count = 0
     pair_orphan_count = 0
@@ -409,41 +394,59 @@ def thirteen_orphans_shanten(tile_freqs: list[int]) -> tuple[int, int]:
         return (orphan_count, ORPHANS_FLAGS)
 
 
+def get_tile_freqs(tiles: Sequence[TileValue]) -> list[int]:
+    tile_freqs = [0] * (MAX_TILE_VALUE + 1)
+    for tile in tiles:
+        if tile <= MAX_TILE_VALUE:
+            tile_freqs[tile] += 1
+    return tile_freqs
+
+
+def _combine_datum(
+    datum1: tuple[int, TileValueFlags],
+    datum2: tuple[int, TileValueFlags],
+) -> tuple[int, TileValueFlags]:
+    if datum1[0] > datum2[0]:
+        return datum1
+    elif datum1[0] < datum2[0]:
+        return datum2
+    else:
+        return (datum1[0], datum1[1] | datum2[1])
+
+
+def check_special_shanten(
+    standard_shanten_datum: tuple[int, TileValueFlags],
+    tile_freqs: list[int],
+) -> tuple[int, TileValueFlags]:
+    return _combine_datum(
+        standard_shanten_datum,
+        _combine_datum(
+            seven_pairs_shanten(tile_freqs), thirteen_orphans_shanten(tile_freqs)
+        ),
+    )
+
+
+def datum_to_shanten(
+    datum: tuple[int, TileValueFlags],
+    meld_count: int,
+    is_3player: bool,
+) -> tuple[int, TileValueFlags]:
+    if is_3player:
+        datum = (datum[0], datum[1] & ~(0b011_111_110 << (MAX_TILE_VALUE - 9)))
+    return (
+        meld_count * 3 + 1 - datum[0],
+        datum[1],
+    )
+
+
 def calculate_shanten(
-    tiles: list[TileValue], is_3player: bool = False
-) -> tuple[int, frozenset[TileValue]]:
+    tiles: Sequence[TileValue], is_3player: bool = False
+) -> tuple[int, TileValueFlags]:
     assert len(tiles) % 3 != 0
     meld_count = len(tiles) // 3
-
-    tile_freqs = [0] * tile_value_top
-    for tile in tiles:
-        if tile < tile_value_top:
-            tile_freqs[tile] += 1
-
-    def combine_datum(
-        datum1: tuple[int, int],
-        datum2: tuple[int, int],
-    ) -> tuple[int, int]:
-        if datum1[0] > datum2[0]:
-            return datum1
-        elif datum1[0] < datum2[0]:
-            return datum2
-        else:
-            return (datum1[0], datum1[1] | datum2[1])
+    tile_freqs = get_tile_freqs(tiles)
 
     datum = standard_shanten(tile_freqs, meld_count)
     if len(tiles) >= 13:
-        datum = combine_datum(
-            datum,
-            combine_datum(
-                seven_pairs_shanten(tile_freqs), thirteen_orphans_shanten(tile_freqs)
-            ),
-        )
-
-    if is_3player:
-        datum = (datum[0], datum[1] & ~(0b011_111_110 << (MAX_TILE_VALUE - 9)))
-
-    return (
-        meld_count * 3 + 1 - datum[0],
-        _flags_to_tiles(datum[1]),
-    )
+        datum = check_special_shanten(datum, tile_freqs)
+    return datum_to_shanten(datum, meld_count, is_3player)

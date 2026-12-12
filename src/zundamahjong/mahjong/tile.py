@@ -1,3 +1,6 @@
+from collections.abc import Iterable, Sequence
+
+
 TileId = int
 "Represents a Mahjong tile. Every tile in the deck has a unique TileId."
 
@@ -10,6 +13,14 @@ Represents the value of a mahjong tile.
 - 21-29 are souzu (bamboos)
 - 31-37 are jihai (winds and dragons, in the order ESWNWhGR)
 - 41-48 are flowers (seasons and flowers)
+"""
+
+MAX_TILE_VALUE = 37
+"The largest non-flower tile value."
+
+TileValueFlags = int
+"""
+Represents an on/off bitflag for each non-flower tile value.
 """
 
 N = 10
@@ -26,12 +37,12 @@ def get_tile_value(tile: TileId) -> TileValue:
     return tile // N
 
 
-def get_tile_values(tiles: list[TileId]) -> list[TileValue]:
+def get_tile_values(tiles: Sequence[TileId]) -> list[TileValue]:
     "Return a list of tile values given a list of tiles."
     return [tile // N for tile in tiles]
 
 
-def get_tile_value_buckets(tiles: list[TileId]) -> dict[TileValue, list[TileId]]:
+def get_tile_value_buckets(tiles: Sequence[TileId]) -> dict[TileValue, list[TileId]]:
     "Sort tiles into buckets based on the tile's value."
     tile_value_buckets: dict[TileValue, list[TileId]] = {}
     for tile in tiles:
@@ -70,6 +81,13 @@ def is_number(tile: TileValue) -> bool:
     return tile < 30
 
 
+def is_flower(tile: TileValue) -> bool:
+    """
+    Return True if the tile value corresponds to a flower tile.
+    """
+    return tile > 40
+
+
 def tile_id_is_flower(tile: TileId) -> bool:
     """
     Return True if the tile is a flower tile.
@@ -77,32 +95,55 @@ def tile_id_is_flower(tile: TileId) -> bool:
     return get_tile_value(tile) > 40
 
 
-all_tiles = frozenset(
-    [1, 2, 3, 4, 5, 6, 7, 8, 9]
-    + [11, 12, 13, 14, 15, 16, 17, 18, 19]
-    + [21, 22, 23, 24, 25, 26, 27, 28, 29]
-    + [31, 32, 33, 34, 35, 36, 37]
-)
-"A frozenset containing all non-flower tile values."
+def tile_to_flags(tile: TileId) -> TileValueFlags:
+    return 1 << (MAX_TILE_VALUE - tile // N)
 
-tile_value_top = 38
-"One more than the largest possible non-flower tile value."
 
-orphans = frozenset({1, 9, 11, 19, 21, 29, 31, 32, 33, 34, 35, 36, 37})
-"A frozenset containing the values of all orphan tiles."
+def tile_value_to_flag(tile: TileValue) -> TileValueFlags:
+    return 1 << (MAX_TILE_VALUE - tile)
 
-terminals = frozenset({1, 9, 11, 19, 21, 29})
-"A frozenset containing the values of all terminal tiles."
 
-winds = frozenset({31, 32, 33, 34})
-"A frozenset containing the values of all wind tiles."
+def tiles_to_flags(tiles: Iterable[TileValue]) -> TileValueFlags:
+    flags = 0
+    for tile in tiles:
+        flags |= 1 << (MAX_TILE_VALUE - tile)
+    return flags
 
-dragons = frozenset({35, 36, 37})
-"A frozenset containing the values of all dragon tiles."
 
-green_tiles = frozenset({22, 23, 24, 26, 28, 36})
-"A frozenset containing the values of all green tiles."
+def flags_to_tiles(flags: int) -> list[TileValue]:
+    result: list[TileValue] = []
+    tile_end_offset = MAX_TILE_VALUE + 1
+    while flags != 0:
+        last_bit = flags & -flags
+        result.append(tile_end_offset - last_bit.bit_length())
+        flags ^= last_bit
+    return result
 
+
+def flags_contains_tile_value(flags: TileValueFlags, tile: TileValue) -> bool:
+    """
+    Get the bitflag in `flags` at position `tile`.
+    """
+    return (flags & 1 << (MAX_TILE_VALUE - tile)) != 0
+
+
+def flags_contains_tile(flags: TileValueFlags, tile: TileId) -> bool:
+    """
+    Get the bitflag in `flags` at position `get_tile_value(tile)`.
+    """
+    return (flags & 1 << (MAX_TILE_VALUE - tile // N)) != 0
+
+
+orphans = [1, 9, 11, 19, 21, 29, 31, 32, 33, 34, 35, 36, 37]
+"A list of the values of all orphan tiles."
+
+NINES_FLAGS = 0b000000001_0_000000001_0_000000001_0_0000000
+TERMINALS_FLAGS = NINES_FLAGS | (NINES_FLAGS << 8)
+WINDS_FLAGS = 0b000000000_0_000000000_0_000000000_0_1111000
+DRAGONS_FLAGS = 0b000000000_0_000000000_0_000000000_0_0000111
+ORPHANS_FLAGS = TERMINALS_FLAGS | WINDS_FLAGS | DRAGONS_FLAGS
+ALL_TILES_FLAGS = ((NINES_FLAGS << 9) - NINES_FLAGS) | WINDS_FLAGS | DRAGONS_FLAGS
+GREEN_TILES_FLAGS = 0b000000000_0_000000000_0_011101010_0_0000010
 
 number_suits = [0, 10, 20]
 "A list of the values of the number suits (characters/dots/bamboos)."

@@ -15,6 +15,7 @@ from zundamahjong.mahjong.call import (
 )
 from zundamahjong.mahjong.game_options import GameOptions
 from zundamahjong.mahjong.round import Round
+from zundamahjong.mahjong.tile import tiles_to_flags
 
 
 class TestTemporaryFuriten:
@@ -85,14 +86,14 @@ class TestTemporaryFuriten:
     def test_temp_no_furiten_on_discard(self) -> None:
         round = Round(tiles=test_deck_furiten)
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=70))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_temporary_furiten
 
     def test_temp_furiten_after_discard(self) -> None:
         round = Round(tiles=test_deck_furiten)
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=70))
         round.do_action(1, SimpleAction(action_type=ActionType.DRAW))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert round._hands[2].is_temporary_furiten
 
     def test_temp_furiten_after_second_discard(self) -> None:
@@ -100,7 +101,7 @@ class TestTemporaryFuriten:
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=70))
         round.do_action(1, SimpleAction(action_type=ActionType.DRAW))
         round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=43))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert round._hands[2].is_temporary_furiten
 
     def test_temp_no_furiten_after_own_nonwait_discard(self) -> None:
@@ -110,7 +111,7 @@ class TestTemporaryFuriten:
         round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=43))
         round.do_action(2, SimpleAction(action_type=ActionType.DRAW))
         round.do_action(2, HandTileAction(action_type=ActionType.DISCARD, tile=30))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_temporary_furiten
 
     def test_temp_furiten_on_own_wait_discard(self) -> None:
@@ -122,7 +123,7 @@ class TestTemporaryFuriten:
             2, OpenCallAction(action_type=ActionType.CHII, other_tiles=(51, 61))
         )
         round.do_action(2, HandTileAction(action_type=ActionType.DISCARD, tile=192))
-        assert round._hands[2].waits == {19}
+        assert round._hands[2].waits == tiles_to_flags([19])
         assert round._hands[2].is_temporary_furiten
 
     def test_temp_furiten_after_call(self) -> None:
@@ -131,19 +132,19 @@ class TestTemporaryFuriten:
         round.do_action(
             1, OpenCallAction(action_type=ActionType.CHII, other_tiles=(80, 90))
         )
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert round._hands[2].is_temporary_furiten
         round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=43))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert round._hands[2].is_temporary_furiten
 
     def test_temp_no_furiten_after_closed_kan(self) -> None:
         round = Round(tiles=test_deck_furiten)
         round.do_action(0, ClosedKanAction(tiles=(70, 71, 72, 73)))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_temporary_furiten
         round.do_action(0, SimpleAction(action_type=ActionType.CONTINUE))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_temporary_furiten
 
     def test_temp_furiten_after_added_kan(self) -> None:
@@ -174,10 +175,10 @@ class TestTemporaryFuriten:
                 ),
             ),
         )
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_temporary_furiten
         round.do_action(0, SimpleAction(action_type=ActionType.CONTINUE))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert round._hands[2].is_temporary_furiten
 
 
@@ -197,7 +198,7 @@ class TestRiichiFuriten:
     def test_riichi_no_furiten_on_discard(self) -> None:
         round = self.start_round_and_riichi()
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=70))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_riichi_furiten
 
     def test_riichi_furiten_after_discard(self) -> None:
@@ -225,7 +226,7 @@ class TestRiichiFuriten:
     def test_riichi_furiten_on_own_wait_discard(self) -> None:
         round = Round(tiles=test_deck_furiten, options=GameOptions(allow_riichi=True))
         round.do_action(0, HandTileAction(action_type=ActionType.RIICHI, tile=190))
-        assert round._hands[0].waits == {19}
+        assert round._hands[0].waits == tiles_to_flags([19])
         assert round._hands[0].is_riichi_furiten
 
     def test_riichi_furiten_after_call(self) -> None:
@@ -273,10 +274,10 @@ class TestRiichiFuriten:
                 ),
             ),
         )
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_riichi_furiten
         round.do_action(0, SimpleAction(action_type=ActionType.CONTINUE))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert round._hands[2].is_riichi_furiten
 
 
@@ -288,20 +289,20 @@ class TestOwnDiscardFuriten:
         round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=43))
         round.do_action(2, SimpleAction(action_type=ActionType.DRAW))
         round.do_action(2, HandTileAction(action_type=ActionType.DISCARD, tile=30))
-        assert round._hands[2].waits == {4, 7}
+        assert round._hands[2].waits == tiles_to_flags([4, 7])
         assert not round._hands[2].is_own_discard_furiten
 
     def test_own_discard_furiten_on_discard(self) -> None:
         round = Round(tiles=test_deck_furiten)
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=70))
-        assert round._hands[0].waits == {4, 7, 19}
+        assert round._hands[0].waits == tiles_to_flags([4, 7, 19])
         assert round._hands[0].is_own_discard_furiten
 
     def test_own_discard_furiten_after_discard(self) -> None:
         round = Round(tiles=test_deck_furiten)
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=70))
         round.do_action(1, SimpleAction(action_type=ActionType.DRAW))
-        assert round._hands[0].waits == {4, 7, 19}
+        assert round._hands[0].waits == tiles_to_flags([4, 7, 19])
         assert round._hands[0].is_own_discard_furiten
 
     def test_own_discard_furiten_after_call(self) -> None:
@@ -311,7 +312,7 @@ class TestOwnDiscardFuriten:
             1, OpenCallAction(action_type=ActionType.CHII, other_tiles=(80, 90))
         )
         round.do_action(1, HandTileAction(action_type=ActionType.DISCARD, tile=43))
-        assert round._hands[0].waits == {4, 7, 19}
+        assert round._hands[0].waits == tiles_to_flags([4, 7, 19])
         assert round._hands[0].is_own_discard_furiten
 
     def test_own_discard_no_furiten_after_closed_kan(self) -> None:
@@ -319,7 +320,7 @@ class TestOwnDiscardFuriten:
         round.do_action(0, ClosedKanAction(tiles=(70, 71, 72, 73)))
         round.do_action(0, SimpleAction(action_type=ActionType.CONTINUE))
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=20))
-        assert round._hands[0].waits == {4, 19}
+        assert round._hands[0].waits == tiles_to_flags([4, 19])
         assert not round._hands[0].is_own_discard_furiten
 
     def test_own_discard_no_furiten_after_added_kan(self) -> None:
@@ -355,5 +356,5 @@ class TestOwnDiscardFuriten:
         round.do_action(0, SimpleAction(action_type=ActionType.CONTINUE))
         round.do_action(0, HandTileAction(action_type=ActionType.DISCARD, tile=60))
         round.display_info()
-        assert round._hands[0].waits == {1}
+        assert round._hands[0].waits == tiles_to_flags([1])
         assert not round._hands[0].is_own_discard_furiten

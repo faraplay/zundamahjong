@@ -1,4 +1,4 @@
-from ..tile import is_number, terminals
+from ..tile import flags_contains_tile_value, is_number, TERMINALS_FLAGS
 from .pattern_calculator import PatternCalculator, register_pattern
 from .wait_pattern import WaitPattern
 
@@ -68,7 +68,11 @@ def all_terminals(self: PatternCalculator) -> int:
     """
     Every tile is a terminal tile.
     """
-    return int(all(tile in terminals for tile in self.hand_tiles))
+    return int(
+        all(
+            flags_contains_tile_value(TERMINALS_FLAGS, tile) for tile in self.hand_tiles
+        )
+    )
 
 
 @register_pattern(

@@ -1,6 +1,12 @@
 from collections import Counter
 
-from ..tile import TileValue, green_tiles, honour_suit, number_suits
+from ..tile import (
+    GREEN_TILES_FLAGS,
+    TileValue,
+    honour_suit,
+    number_suits,
+    tiles_to_flags,
+)
 from .pattern_calculator import PatternCalculator, register_pattern
 
 
@@ -95,4 +101,4 @@ def all_greens(self: PatternCalculator) -> int:
     """
     The hand only uses 2s, 3s, 4s, 6s, 8s and Hatsu.
     """
-    return int(all(tile in green_tiles for tile in self.hand_tiles))
+    return int(tiles_to_flags(self.hand_tiles) & ~GREEN_TILES_FLAGS == 0)

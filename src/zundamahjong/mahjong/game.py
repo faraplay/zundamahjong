@@ -1,10 +1,10 @@
 from typing import final
 
-from .action import Action
+from .action import Action, HistoryItem
 from .action_selector import ActionSelector
 from .exceptions import InvalidOperationException
 from .game_options import GameOptions
-from .info import AllGameInfo, GameInfo, HistoryItem, PlayerInfo, RoundInfo
+from .info import AllGameInfo, GameInfo, PlayerInfo, RoundInfo
 from .round import Round, RoundStatus
 from .scoring import Scorer, Scoring
 from .tile import TileId
@@ -154,7 +154,7 @@ class Game:
 
     def submit_action(
         self, player_index: int, action: Action, history_index: int
-    ) -> list[tuple[int, Action]] | None:
+    ) -> list[HistoryItem] | None:
         """
         Submit an action for a player at a given moment (specified by
         the :py:data:`history_index` argument) in the round.
@@ -202,10 +202,7 @@ class Game:
 
     def _round_info(self) -> RoundInfo:
         discards = self.round.discards
-        history = [
-            HistoryItem(player_index=action[0], action=action[1])
-            for action in self.round.history
-        ]
+        history = self.round.history
         hand_counts = [
             len(self.round.get_hand(player)) for player in range(self.player_count)
         ]

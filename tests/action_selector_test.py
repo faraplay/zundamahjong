@@ -3,6 +3,7 @@ from zundamahjong.mahjong.action import (
     ActionType,
     ClosedKanAction,
     HandTileAction,
+    HistoryItem,
     OpenCallAction,
     SimpleAction,
 )
@@ -21,7 +22,10 @@ class TestActionSelector:
         )
         assert history_updates is not None
         assert history_updates == [
-            (0, HandTileAction(action_type=ActionType.DISCARD, tile=130))
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.DISCARD, tile=130),
+            )
         ]
         assert round.current_player == 0
         assert round.status == RoundStatus.DISCARDED
@@ -57,7 +61,9 @@ class TestActionSelector:
             3, SimpleAction(action_type=ActionType.RON), len(round.history)
         )
         assert history_updates is not None
-        assert history_updates == [(3, SimpleAction(action_type=ActionType.RON))]
+        assert history_updates == [
+            HistoryItem(player_index=3, action=SimpleAction(action_type=ActionType.RON))
+        ]
 
     def test_submit_high_action(self) -> None:
         round = Round(tiles=test_deck4)
@@ -71,7 +77,9 @@ class TestActionSelector:
             3, SimpleAction(action_type=ActionType.RON), len(round.history)
         )
         assert history_updates is not None
-        assert history_updates == [(3, SimpleAction(action_type=ActionType.RON))]
+        assert history_updates == [
+            HistoryItem(player_index=3, action=SimpleAction(action_type=ActionType.RON))
+        ]
 
     def test_do_auto_draw(self) -> None:
         round = Round(tiles=test_deck4)
@@ -83,8 +91,13 @@ class TestActionSelector:
         )
         assert history_updates is not None
         assert history_updates == [
-            (0, HandTileAction(action_type=ActionType.DISCARD, tile=10)),
-            (1, SimpleAction(action_type=ActionType.DRAW)),
+            HistoryItem(
+                player_index=0,
+                action=HandTileAction(action_type=ActionType.DISCARD, tile=10),
+            ),
+            HistoryItem(
+                player_index=1, action=SimpleAction(action_type=ActionType.DRAW)
+            ),
         ]
 
     def test_submit_bad_action(self) -> None:
@@ -112,7 +125,12 @@ class TestActionSelector:
         )
         assert history_updates is not None
         assert history_updates == [
-            (1, OpenCallAction(action_type=ActionType.CHII, other_tiles=(110, 120)))
+            HistoryItem(
+                player_index=1,
+                action=OpenCallAction(
+                    action_type=ActionType.CHII, other_tiles=(110, 120)
+                ),
+            )
         ]
 
     def test_do_auto_continue(self) -> None:
@@ -125,8 +143,12 @@ class TestActionSelector:
         )
         assert history_updates is not None
         assert history_updates == [
-            (0, ClosedKanAction(tiles=(110, 111, 112, 113))),
-            (0, SimpleAction(action_type=ActionType.CONTINUE)),
+            HistoryItem(
+                player_index=0, action=ClosedKanAction(tiles=(110, 111, 112, 113))
+            ),
+            HistoryItem(
+                player_index=0, action=SimpleAction(action_type=ActionType.CONTINUE)
+            ),
         ]
 
     def test_do_not_auto_discard(self) -> None:
@@ -164,5 +186,10 @@ class TestActionSelector:
         )
         assert history_updates is not None
         assert history_updates == [
-            (0, OpenCallAction(action_type=ActionType.PON, other_tiles=(141, 142)))
+            HistoryItem(
+                player_index=0,
+                action=OpenCallAction(
+                    action_type=ActionType.PON, other_tiles=(141, 142)
+                ),
+            )
         ]

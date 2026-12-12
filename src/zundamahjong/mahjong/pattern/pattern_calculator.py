@@ -9,9 +9,11 @@ from pydantic import BaseModel
 from ..call import CallType, get_call_tiles, get_meld_type
 from ..meld import Meld, MeldType, TileValueMeld
 from ..tile import (
+    flags_contains_tile,
     get_tile_value,
     is_number,
-    orphans,
+    ORPHANS_FLAGS,
+    tiles_to_flags,
 )
 from ..win import Win
 from .wait_pattern import get_wait_pattern
@@ -154,11 +156,13 @@ class PatternCalculator:
             for tile_meld in self.formed_hand
         ) + sum(call.call_type == CallType.CLOSED_KAN for call in self.win.calls)
         self.quads = sum(call.meld_type == MeldType.KAN for call in self.melds)
-        self.triplet_tiles = {
-            call.tiles[0]
-            for call in self.melds
-            if call.meld_type == MeldType.PON or call.meld_type == MeldType.KAN
-        }
+        self.triplet_tiles = tiles_to_flags(
+            [
+                call.tiles[0]
+                for call in self.melds
+                if call.meld_type == MeldType.PON or call.meld_type == MeldType.KAN
+            ]
+        )
 
     def _count_melds(self) -> None:
         self.pair_count = 0
@@ -180,15 +184,15 @@ class PatternCalculator:
                     meld.winning_tile_index is not None
                     and self.win.lose_player is not None
                 ):
-                    if get_tile_value(meld.tiles[0]) not in orphans:
-                        self.simple_open_triplet_count += 1
-                    else:
+                    if flags_contains_tile(ORPHANS_FLAGS, meld.tiles[0]):
                         self.orphan_open_triplet_count += 1
-                else:
-                    if get_tile_value(meld.tiles[0]) not in orphans:
-                        self.simple_closed_triplet_count += 1
                     else:
+                        self.simple_open_triplet_count += 1
+                else:
+                    if flags_contains_tile(ORPHANS_FLAGS, meld.tiles[0]):
                         self.orphan_closed_triplet_count += 1
+                    else:
+                        self.simple_closed_triplet_count += 1
             elif meld.meld_type == MeldType.KAN:
                 raise Exception("Unexpected kan meld in formed hand!")
             elif meld.meld_type == MeldType.PAIR:
@@ -199,23 +203,23 @@ class PatternCalculator:
             if call.call_type == CallType.CHI:
                 self.chii_meld_count += 1
             elif call.call_type == CallType.PON:
-                if get_tile_value(call.called_tile) not in orphans:
-                    self.simple_open_triplet_count += 1
-                else:
+                if flags_contains_tile(ORPHANS_FLAGS, call.called_tile):
                     self.orphan_open_triplet_count += 1
+                else:
+                    self.simple_open_triplet_count += 1
             elif (
                 call.call_type == CallType.OPEN_KAN
                 or call.call_type == CallType.ADD_KAN
             ):
-                if get_tile_value(call.called_tile) not in orphans:
-                    self.simple_open_quad_count += 1
-                else:
+                if flags_contains_tile(ORPHANS_FLAGS, call.called_tile):
                     self.orphan_open_quad_count += 1
-            elif call.call_type == CallType.CLOSED_KAN:
-                if get_tile_value(call.tiles[0]) not in orphans:
-                    self.simple_closed_quad_count += 1
                 else:
+                    self.simple_open_quad_count += 1
+            elif call.call_type == CallType.CLOSED_KAN:
+                if flags_contains_tile(ORPHANS_FLAGS, call.tiles[0]):
                     self.orphan_closed_quad_count += 1
+                else:
+                    self.simple_closed_quad_count += 1
 
     def _is_outside_call(self, meld: TileValueMeld) -> int:
         "Returns 2 if it contains a terminal, 1 if it contains an honor, 0 otherwise"

@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel
 
-from .action import Action
+from .action import Action, HistoryItem
 from .call import Call
 from .discard_pool import Discard
 from .round import RoundStatus
@@ -21,15 +21,6 @@ class GameInfo(BaseModel):
     sub_round: int
     draw_count: int
     player_scores: tuple[float, ...]
-
-
-class HistoryItem(BaseModel):
-    """
-    Represents an action taken and the player who performed it in a round of Mahjong.
-    """
-
-    player_index: int
-    action: Action
 
 
 class RoundInfo(BaseModel):
